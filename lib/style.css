@@ -994,8 +994,8 @@ textarea:focus {
   height: 100%;
 }
 
-/* Bootstrap button dropdown fix for menu showing up underneath leaflet zoom controls */
-.dropdown.open.btn-group > ul.dropdown-menu {
+/* Keep open dropdown menus above Leaflet map controls. */
+.dropdown.open.btn-group > .dropdown-menu {
   z-index: 20000;
 }
 
