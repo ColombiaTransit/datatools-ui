@@ -35,24 +35,19 @@ kbd {
   white-space: nowrap;
 }
 
-/* MODIFY STYLE FOR BOOTSTRAP NAV TABS */
+/* Navigation tabs */
 
 .nav-tabs {
   margin-top: 20px;
   font-size: 16px;
 }
 
-.nav-tabs > .active {
+.nav-tabs .nav-link.active {
   font-weight: bold;
 }
 
 .tab-content {
   margin-top: 15px;
-}
-
-.nav-tabs > .active > a,
-.nav-tabs > .active > a:hover {
-  outline: 0;
 }
 
 /* App Info */
@@ -137,7 +132,7 @@ body:has(.datatools-dialog[open]) {
   }
 }
 
-/* Card styles while the application uses Bootstrap 3. */
+/* Cards used in settings and on feed version pages. */
 .datatools-card,
 .feed-version-map-controls {
   background-color: #fff;
@@ -923,7 +918,8 @@ textarea:focus {
   margin: 0;
 }
 
-.data-table-controls select.form-control {
+.data-table-controls select.form-control,
+.data-table-controls select.form-select {
   width: auto;
 }
 
@@ -1319,7 +1315,7 @@ h4.line:after {
   vertical-align: middle;
   width: 2em;
 }
-/* Datatools backend exception in popover overflows the container */
-.popover-content {
-  overflow-x: scroll;
+/* Allow long backend exception text to scroll within the popover. */
+.popover-body {
+  overflow-x: auto;
 }
