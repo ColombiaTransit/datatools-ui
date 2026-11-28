@@ -1050,6 +1050,7 @@ h4.line:after {
 .datatools-dropdown-item:not(:disabled):focus {
   background-color: #f5f5f5;
   color: #262626;
+  text-decoration: none;
 }
 
 .datatools-dropdown-item:focus-visible {
