@@ -830,44 +830,77 @@ textarea:focus {
 }
 
 /* SIDEBAR */
-.Sidebar {
-}
-
 .Sidebar > nav {
   height: 100%;
   position: fixed;
   border-radius: 0;
 }
 
-.SidebarNavItemImage {
-  width: 20;
-  height: 20;
-  text-align: center;
-  float: left;
-}
-
-.SidebarNavItemIcon {
-  width: 30;
-  height: 30;
-  text-align: center;
-  float: left;
-}
-
-.Sidebar .sidebar-nav-label {
-  font-weight: bold;
-  margin-top: 3;
-  font-size: 12;
-  margin-left: 30;
+.Sidebar .TopNav,
+.Sidebar .BottomNav {
+  position: absolute;
+  inset-inline: 0;
 }
 
 .Sidebar .TopNav {
-  position: absolute;
   top: 60px;
 }
 
 .Sidebar .BottomNav {
-  position: absolute;
   bottom: 10px;
+}
+
+.Sidebar .sidebar-nav-item {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-inline-start: 4px solid transparent;
+  color: #ccc;
+  display: flex;
+  gap: 8px;
+  margin: 5px 0;
+  min-height: 40px;
+  padding: 8px 4px;
+  text-align: start;
+  text-decoration: none;
+  width: 100%;
+}
+
+.Sidebar .sidebar-nav-item:hover,
+.Sidebar .sidebar-nav-item:focus-visible,
+.Sidebar .sidebar-nav-item.is-active {
+  color: #fff;
+}
+
+.Sidebar .sidebar-nav-item.is-active {
+  background: #313131;
+  border-inline-start-color: #2889ca;
+}
+
+.Sidebar .sidebar-nav-item:disabled {
+  color: #777;
+}
+
+.Sidebar .SidebarNavItemIcon,
+.Sidebar .SidebarNavItemImage {
+  flex: 0 0 20px;
+  text-align: center;
+}
+
+.Sidebar .SidebarNavItemImage {
+  flex: 0 1 40px;
+  min-width: 0;
+}
+
+.Sidebar .SidebarNavItemImage img {
+  height: auto;
+  max-width: 100%;
+}
+
+.Sidebar .sidebar-nav-label {
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.3;
 }
 
 .Sidebar .LogoContainer {
@@ -1138,6 +1171,21 @@ h4.line:after {
 }
 
 /* Validation viewer */
+.validation-results h4 {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.validation-results > h2 > small {
+  color: #777;
+  font-size: 65%;
+  font-weight: normal;
+}
+
+.validation-results .datatools-disclosure-toggle {
+  color: inherit;
+}
+
 .validation-item {
   font-size: 18px;
   text-align: center;
