@@ -1032,7 +1032,42 @@ h4.line:after {
   border-color: #a94442;
 }
 
-/* Scrollable button menu... requires custom Dropdown.Menu component (not simply DropdownButton) */
+.datatools-dropdown-item {
+  background: transparent;
+  border: 0;
+  color: #333;
+  display: block;
+  font-weight: normal;
+  line-height: 1.42857143;
+  padding: 3px 20px;
+  position: relative;
+  text-align: left;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.datatools-dropdown-item:not(:disabled):hover,
+.datatools-dropdown-item:not(:disabled):focus {
+  background-color: #f5f5f5;
+  color: #262626;
+}
+
+.datatools-dropdown-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.datatools-dropdown-item:disabled {
+  color: #777;
+  cursor: not-allowed;
+}
+
+.datatools-dropdown-check {
+  left: 3px;
+  position: absolute;
+  top: 6px;
+}
+
+/* Scrollable version and feed menus. */
 .btn-group.dropdown > .dropdown-menu.scrollable-dropdown {
   height: auto;
   max-height: 400px;
