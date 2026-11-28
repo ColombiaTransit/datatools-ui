@@ -132,64 +132,29 @@ body:has(.datatools-dialog[open]) {
   }
 }
 
-/* Cards used in settings and on feed version pages. */
-.datatools-card,
-.feed-version-map-controls {
-  background-color: #fff;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
-}
-
+/* Shared card spacing and containment for page-specific layouts. */
 .datatools-card {
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
 }
 
 .datatools-card > .card-header,
-.datatools-card > .card-footer {
-  background-color: #f5f5f5;
-  padding: 10px 15px;
-}
-
-.datatools-card > .card-header {
-  border-bottom: 1px solid #ddd;
-  border-radius: 3px 3px 0 0;
+.datatools-card > .card-body,
+.datatools-card > .card-collapse > .card-body {
   display: flow-root;
 }
 
 .datatools-card > .card-header .card-title {
-  font-size: 16px;
-  margin: 0;
+  font-size: var(--bs-body-font-size);
+  margin-bottom: 0;
 }
 
-.datatools-card > .card-body,
-.datatools-card > .card-collapse > .card-body {
-  display: flow-root;
-  padding: 15px;
+.datatools-sidebar {
+  background-color: #222;
+  border: 1px solid #080808;
 }
 
-.datatools-card > .card-footer {
-  border-radius: 0 0 3px 3px;
-}
-
-.datatools-card-danger {
-  border-color: #ebccd1;
-}
-
-.datatools-card-danger > .card-header {
-  background-color: #f2dede;
-  border-color: #ebccd1;
-  color: #a94442;
-}
-
-.datatools-card-success {
-  border-color: #d6e9c6;
-}
-
-.datatools-card-success > .card-header {
-  background-color: #dff0d8;
-  border-color: #d6e9c6;
-  color: #3c763d;
+.datatools-stretch-buttons > * {
+  flex: 1 1 0;
 }
 
 .datatools-disclosure-toggle {
@@ -203,26 +168,6 @@ body:has(.datatools-dialog[open]) {
 .datatools-card > .table,
 .datatools-card > .list-group-flush {
   margin-bottom: 0;
-}
-
-.datatools-card > .list-group-flush > .list-group-item {
-  border-radius: 0;
-  border-width: 1px 0;
-}
-
-.datatools-card > .list-group-flush > .list-group-item:first-child {
-  border-top-width: 0;
-}
-
-.datatools-card > .list-group-flush:first-child > .list-group-item:first-child {
-  border-top-left-radius: 3px;
-  border-top-right-radius: 3px;
-}
-
-.datatools-card > .list-group-flush:last-child > .list-group-item:last-child {
-  border-bottom-width: 0;
-  border-bottom-left-radius: 3px;
-  border-bottom-right-radius: 3px;
 }
 
 .feed-version-column {
@@ -1008,6 +953,21 @@ textarea:focus {
   height: 100%;
 }
 
+.dropdown.btn-group > .dropdown-menu.show {
+  left: 0;
+  top: 100%;
+}
+
+.dropdown.btn-group > .dropdown-menu-end.show {
+  left: auto;
+  right: 0;
+}
+
+.dropdown.dropup.btn-group > .dropdown-menu.show {
+  bottom: 100%;
+  top: auto;
+}
+
 /* Keep open dropdown menus above Leaflet map controls. */
 .dropdown.open.btn-group > .dropdown-menu {
   z-index: 30000;
@@ -1042,8 +1002,8 @@ h4.line:after {
 }
 
 /* Add error outline to react-select component */
-.form-group.has-error > .Select > .Select-control {
-  border-color: #a94442;
+[data-validation-state="error"] > .Select > .Select-control {
+  border-color: var(--bs-form-invalid-border-color);
 }
 
 .datatools-dropdown-item {
