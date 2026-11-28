@@ -996,7 +996,7 @@ textarea:focus {
 
 /* Keep open dropdown menus above Leaflet map controls. */
 .dropdown.open.btn-group > .dropdown-menu {
-  z-index: 20000;
+  z-index: 30000;
 }
 
 /* Line splitter for trip pattern editor sections */
