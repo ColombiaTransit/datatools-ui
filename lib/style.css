@@ -619,43 +619,10 @@ textarea:focus {
   border: 1px solid #ddd !important;
 }
 
-/* EDITOR ENTITY DETAILS */
-
-.entity-details {
-  height: 100%;
-}
-
-.entity-details-header {
-  height: 15%;
-  min-height: 105px;
-}
-
-.entity-details-heading {
-  width: 100%;
-  margin-bottom: 0px;
-}
-
-.entity-details-title {
-  display: inline-block;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  padding-top: 6px;
-}
-
-.entity-details-body {
-  height: 83%;
-  overflow-y: scroll;
-  width: 102%;
-}
-
-/* EDITOR FLEX LOCATION STYLES */
-.location-polygon-instructions {
-  background-color: rgba(245, 185, 19, 0.589);
-  border-radius: 6px;
-  margin: 3px;
-  padding: 8px;
-  width: 90%;
+/* Keep both editor panes scrollable within the shared flex layout. */
+.entity-details-body,
+.entity-list-body {
+  min-height: 0;
 }
 
 /* EDITOR TRIP PATTERN STYLES */
@@ -663,11 +630,6 @@ textarea:focus {
 .trip-pattern-controls {
   padding-right: 5px;
   margin-bottom: 5px;
-}
-
-.trip-pattern-list {
-  height: 90%;
-  overflow-y: scroll;
 }
 
 .pattern-stop-card {
@@ -1161,14 +1123,77 @@ h4.line:after {
   display: block;
 }
 
-/* Make some styles look like bootstrap. */
-.route-type-select .dropdown-trigger {
-  background-color: #fff;
-  border-color: #ccc !important;
-  border-radius: 4px;
-  color: #555;
-  padding: 4px 6px !important;
+/* Match the editor's searchable controls to Bootstrap form fields. */
+.GtfsEditor {
+  --editor-control-content-height: calc(1.5em + .75rem);
+  --editor-control-height: calc(var(--editor-control-content-height) + 2 * var(--bs-border-width));
+}
+
+.GtfsEditor .Select-control,
+.GtfsEditor .route-type-select .dropdown-trigger {
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-body-color);
+}
+
+.GtfsEditor .Select-control {
+  height: var(--editor-control-height);
+}
+
+.GtfsEditor .Select-placeholder,
+.GtfsEditor .Select--single > .Select-control .Select-value {
+  line-height: var(--editor-control-content-height);
+  padding-inline: .75rem;
+}
+
+.GtfsEditor .Select--single > .Select-control .Select-value .Select-value-label {
+  color: var(--bs-body-color);
+}
+
+.GtfsEditor .Select-input {
+  height: var(--editor-control-content-height);
+  padding-inline: .75rem;
+}
+
+.GtfsEditor .Select-input > input {
+  line-height: 1.5;
+  padding-block: .375rem;
+}
+
+.GtfsEditor .Select.is-disabled > .Select-control {
+  background-color: var(--bs-secondary-bg);
+}
+
+.GtfsEditor .Select.is-focused > .Select-control,
+.GtfsEditor .route-type-select .dropdown-trigger:focus-visible {
+  border-color: color-mix(in srgb, var(--bs-primary), white);
+  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+}
+
+.GtfsEditor [data-validation-state="error"] .Select-control,
+.GtfsEditor [data-validation-state="error"] .route-type-select .dropdown-trigger {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.GtfsEditor [data-validation-state="success"] .Select-control,
+.GtfsEditor [data-validation-state="success"] .route-type-select .dropdown-trigger {
+  border-color: var(--bs-form-valid-border-color);
+}
+
+.GtfsEditor .route-type-select .dropdown-trigger {
+  align-items: center;
+  display: flex;
+  line-height: 1.5;
+  min-height: var(--editor-control-height);
+  padding: .375rem 2.25rem .375rem .75rem;
+  position: relative;
   width: 100%;
+}
+
+.route-type-select .dropdown-trigger .tag-list {
+  margin: 0;
+  padding: 0;
 }
 
 /* Remove border and background of tags
@@ -1176,6 +1201,9 @@ h4.line:after {
 .route-type-select .dropdown-trigger .tag {
   background: none !important;
   border: none !important;
+  color: inherit;
+  font-size: inherit;
+  padding: 0;
 }
 
 /* Hide the search box and the mini "delete" button next to the value. */
@@ -1189,31 +1217,27 @@ h4.line:after {
   display: inherit;
 }
 
-/* Position the drop-down arrow. */
-.route-type-select .dropdown-trigger.arrow:after {
-  border-style: solid;
-  height: 0;
+/* Match the native select chevron while keeping the tree widget's open state. */
+.GtfsEditor .route-type-select .dropdown-trigger.arrow::after {
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  height: .45rem;
+  margin: 0;
   position: absolute;
-  right: 8px;
+  inset-inline-end: .9rem;
   top: 50%;
-  width: 0;
-}
-.route-type-select .dropdown-trigger.arrow.bottom:after {
-  border-color: #999 transparent transparent;
-  border-width: 5px 5px 2.5px;
-  content: "" !important;
-  margin-top: -5px;
-}
-.route-type-select .dropdown-trigger.arrow.top:after {
-  border-color: transparent transparent #999;
-  border-width: 2.5px 5px 5px;
-  content: "" !important;
-  margin-top: -7.5px;
+  transform: translateY(-70%) rotate(45deg);
+  width: .45rem;
 }
 
-/* Adjust position and width of the dropdown content wrt the input itself. */
-.route-type-select .dropdown-content {
-  margin-top: -4px;
+.GtfsEditor .route-type-select .dropdown-trigger.arrow.top::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+
+.GtfsEditor .route-type-select .dropdown-content {
+  border-radius: var(--bs-border-radius);
+  margin-top: .25rem;
   width: 100%;
 }
 
@@ -1222,13 +1246,13 @@ h4.line:after {
   display: none;
 }
 
-/* Highlight the selected item, using same color as react-select 1.x. */
+/* Use the same selection colors for the tree and searchable controls. */
 .route-type-select .dropdown-content .node.checked {
-  background-color: #f5faff;
+  background-color: var(--bs-primary-bg-subtle);
 }
 .route-type-select .dropdown-content .node:focus,
 .route-type-select .dropdown-content .node:hover {
-  background-color: #ebf5ff;
+  background-color: var(--bs-tertiary-bg);
 }
 
 /* Don't show disabled itens (e.g. because they represent invalid values) */
