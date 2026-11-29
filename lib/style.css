@@ -454,15 +454,7 @@ td.feed-source-info {
   margin-bottom: 5px;
 }
 
-.text-light {
-  color: #a9a9a9;
-}
-
 /* project deployments */
-
-.pinned-deployment {
-  background-color: #ffdf86 !important;
-}
 
 .deployment-na {
   color: #969595;
