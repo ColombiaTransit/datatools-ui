@@ -1050,11 +1050,7 @@ h4.line:after {
   margin-left: 36;
 }
 
-/* Custom classes for the DropdownTreeSelect component that
- * override CSS from 'react-dropdown-tree-select/dist/styles.css'.
- * Modified from https://dowjones.github.io/react-dropdown-tree-select/#/story/with-bootstrap-styles.
- * !important tags are used because somehow the tree selector default styles are applied after this stylesheet.
- */
+/* Bootstrap 5 styling for the hierarchical route type picker. */
 
 .route-type-select .dropdown {
   display: block;
@@ -1098,9 +1094,9 @@ h4.line:after {
 
 /* Remove border and background of tags
  * (a "tag" is a selected item displayed inside the input portion of the selector). */
-.route-type-select .dropdown-trigger .tag {
-  background: none !important;
-  border: none !important;
+.GtfsEditor .route-type-select .dropdown-trigger .tag {
+  background: none;
+  border: none;
   color: inherit;
   font-size: inherit;
   padding: 0;
@@ -1135,60 +1131,58 @@ h4.line:after {
   transform: translateY(-30%) rotate(225deg);
 }
 
-.GtfsEditor .route-type-select .dropdown-content {
+.GtfsEditor .route-type-select .dropdown .dropdown-content {
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color-translucent);
   border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow-sm);
+  color: var(--bs-body-color);
   margin-top: .25rem;
   width: 100%;
 }
 
-/* Hide the radio boxes in the tree list. */
-.route-type-select .dropdown-content input[type="radio"] {
-  display: none;
+.GtfsEditor .route-type-select .dropdown-content .search {
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+  color: var(--bs-body-color);
+  padding: .25rem .5rem;
 }
 
-/* Use the same selection colors for the tree and searchable controls. */
-.route-type-select .dropdown-content .node.checked {
-  background-color: var(--bs-primary-bg-subtle);
-}
-.route-type-select .dropdown-content .node:focus,
-.route-type-select .dropdown-content .node:hover {
-  background-color: var(--bs-tertiary-bg);
+.GtfsEditor .route-type-select .dropdown-content .search:focus {
+  border-color: color-mix(in srgb, var(--bs-primary), white);
+  box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
 }
 
-/* Don't show disabled itens (e.g. because they represent invalid values) */
+.route-type-select .dropdown-content input[type="radio"],
 .route-type-select .dropdown-content .node.disabled {
   display: none;
 }
 
-/* Reduce v-space between tree items, adjust font color. */
 .route-type-select .dropdown-content .node {
-  color: #555;
-  padding: 2px;
+  padding: .125rem .25rem;
+  white-space: normal;
 }
 
 .route-type-select .dropdown-content .node > label {
-  /* Use regular font weight on labels rendered by the tree dropdown. */
   font-weight: normal;
-  /* Make labels clickable on their entire width on their right... */
-  width: 100%;
+  width: calc(100% - 1rem);
 }
 
-/* ... but disable clicks for the header (not the +/- sign) for the extended routes. */
+.route-type-select .dropdown-content .node:focus,
+.route-type-select .dropdown-content .node.focused,
+.route-type-select .dropdown-content .node:hover {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.route-type-select .dropdown-content .node.checked {
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+/* The extended-types header is expanded with its tree toggle. */
 .route-type-select .dropdown-content .node.tree.extended-values-node > label {
-  color: #999;
+  color: var(--bs-secondary-color);
   pointer-events: none;
-}
-
-/* For the plus/minus symbols for the tree view. */
-.route-type-select .toggle {
-  color: #555;
-  font: normal normal normal 12px/1 FontAwesome;
-}
-.route-type-select .toggle.collapsed::after {
-  content: "\f067";
-}
-.route-type-select .toggle.expanded::after {
-  content: "\f068";
 }
 
 /* Location Sequence Icon */
