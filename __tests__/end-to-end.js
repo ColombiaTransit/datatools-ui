@@ -495,7 +495,7 @@ async function createStop ({
   // zone
   const zoneIdSelector = '[data-test-id="stop-zone_id-input-container"]'
   await click(
-    `${zoneIdSelector} .Select-control`
+    `${zoneIdSelector} .dt-select__control`
   )
   await type(`${zoneIdSelector} input`, zoneId)
   await page.keyboard.press('Enter')
@@ -593,16 +593,20 @@ async function pickRouteType (containerSelector: string, routeOptionId: string) 
 async function reactSelectOption (
   containerSelector: string,
   initalText: string,
-  optionToSelect: number,
-  virtualized: boolean = false
+  optionToSelect: number
 ) {
   log.info(`selecting option from react-select container: ${containerSelector}`)
-  await click(`${containerSelector} .Select-control`)
+  await click(`${containerSelector} .dt-select__control`)
   await type(`${containerSelector} input`, initalText)
-  const optionSelector =
-    `.${virtualized ? 'VirtualizedSelectOption' : 'Select-option'}:nth-child(${optionToSelect})`
-  await waitForSelector(optionSelector)
-  await click(optionSelector)
+  const optionSelector = `${containerSelector} [role="option"]`
+  await page.waitForFunction(
+    (selector, index) => document.querySelectorAll(selector).length >= index,
+    {},
+    optionSelector,
+    optionToSelect
+  )
+  const options = await page.$(optionSelector)
+  await options[optionToSelect - 1].click()
   log.info('selected option')
 }
 
@@ -2383,8 +2387,7 @@ describe('end-to-end', () => {
         await reactSelectOption(
           '[data-test-id="fare-rule-selections"]',
           '1',
-          1,
-          true
+          1
         )
 
         // save
@@ -2617,16 +2620,16 @@ describe('end-to-end', () => {
           await waitForAndClick('[data-test-id="add-stop-by-name-button"]')
 
           // wait for stop selector to show up
-          await waitForSelector('.pattern-stop-card .Select-control')
+          await waitForSelector('.pattern-stop-card .dt-select__control')
 
           // add 1st stop
-          await reactSelectOption('.pattern-stop-card', 'la', 1, true)
+          await reactSelectOption('.pattern-stop-card', 'la', 1)
           await wait(500, 'for 1st stop to be selected')
           await click('[data-test-id="add-pattern-stop-button"]')
           await wait(2000, 'for 1st stop to save')
 
           // add 2nd stop
-          await reactSelectOption('.pattern-stop-card', 'ru', 1, true)
+          await reactSelectOption('.pattern-stop-card', 'ru', 1)
           await wait(500, 'for 2nd stop to be selected')
           await click('[data-test-id="add-pattern-stop-button"]')
           await wait(2000, 'for auto-save to happen')

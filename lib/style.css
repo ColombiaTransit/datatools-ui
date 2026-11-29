@@ -833,11 +833,6 @@ textarea:focus {
   text-align: left;
 }
 
-/* Ensure react-select menu is on top of leaflet */
-.Select > .Select-menu-outer {
-  z-index: 2000000;
-}
-
 .loading-ellipsis:after {
   overflow: hidden;
   display: inline-block;
@@ -935,11 +930,6 @@ h4.line:after {
 
 .margin-top-15 {
   margin-top: 15px;
-}
-
-/* Add error outline to react-select component */
-[data-validation-state="error"] > .Select > .Select-control {
-  border-color: var(--bs-form-invalid-border-color);
 }
 
 /* Scrollable version and feed menus. */
@@ -1070,13 +1060,7 @@ h4.line:after {
   display: block;
 }
 
-/* Match the editor's searchable controls to Bootstrap form fields. */
-.GtfsEditor {
-  --editor-control-content-height: calc(1.5em + .75rem);
-  --editor-control-height: calc(var(--editor-control-content-height) + 2 * var(--bs-border-width));
-}
-
-.GtfsEditor .Select-control,
+/* The hierarchical route-type picker shares the form field dimensions. */
 .GtfsEditor .route-type-select .dropdown-trigger {
   background-color: var(--bs-body-bg);
   border: var(--bs-border-width) solid var(--bs-border-color);
@@ -1084,46 +1068,15 @@ h4.line:after {
   color: var(--bs-body-color);
 }
 
-.GtfsEditor .Select-control {
-  height: var(--editor-control-height);
-}
-
-.GtfsEditor .Select-placeholder,
-.GtfsEditor .Select--single > .Select-control .Select-value {
-  line-height: var(--editor-control-content-height);
-  padding-inline: .75rem;
-}
-
-.GtfsEditor .Select--single > .Select-control .Select-value .Select-value-label {
-  color: var(--bs-body-color);
-}
-
-.GtfsEditor .Select-input {
-  height: var(--editor-control-content-height);
-  padding-inline: .75rem;
-}
-
-.GtfsEditor .Select-input > input {
-  line-height: 1.5;
-  padding-block: .375rem;
-}
-
-.GtfsEditor .Select.is-disabled > .Select-control {
-  background-color: var(--bs-secondary-bg);
-}
-
-.GtfsEditor .Select.is-focused > .Select-control,
 .GtfsEditor .route-type-select .dropdown-trigger:focus-visible {
   border-color: color-mix(in srgb, var(--bs-primary), white);
   box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
 }
 
-.GtfsEditor [data-validation-state="error"] .Select-control,
 .GtfsEditor [data-validation-state="error"] .route-type-select .dropdown-trigger {
   border-color: var(--bs-form-invalid-border-color);
 }
 
-.GtfsEditor [data-validation-state="success"] .Select-control,
 .GtfsEditor [data-validation-state="success"] .route-type-select .dropdown-trigger {
   border-color: var(--bs-form-valid-border-color);
 }
@@ -1132,7 +1085,7 @@ h4.line:after {
   align-items: center;
   display: flex;
   line-height: 1.5;
-  min-height: var(--editor-control-height);
+  min-height: calc(1.5em + .75rem + 2 * var(--bs-border-width));
   padding: .375rem 2.25rem .375rem .75rem;
   position: relative;
   width: 100%;
@@ -1258,4 +1211,12 @@ h4.line:after {
 /* Allow long backend exception text to scroll within the popover. */
 .popover-body {
   overflow-x: auto;
+}
+
+/* Keep the virtualized editor option rows at one line. */
+.GtfsEditor [data-test-id^="virtualized-entity-select-"] .dt-select__option {
+  height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
