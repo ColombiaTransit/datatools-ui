@@ -2657,6 +2657,53 @@ describe('end-to-end', () => {
         ['should create route', 'should create stop', 'should update stop data']
       )
 
+      makeEditorEntityTest('should drag a pattern stop and reopen the saved order', async () => {
+        const cardSelector = '.pattern-stop-card'
+        const titleSelector = '[data-test-id="pattern-title-New Pattern"]'
+        const openPattern = async () => {
+          await waitForSelector(titleSelector)
+          if (!await page.$(cardSelector)) await click(titleSelector)
+          await waitForSelector(cardSelector)
+        }
+        const getStopOrder = () => page.$eval('.pattern-stop-card p[title]', titles =>
+          titles.map(title => title.getAttribute('title').replace(/^\d+\. /, ''))
+        )
+        const dragAndSave = async () => {
+          const [first, second] = await page.$(cardSelector)
+          const from = await first.boundingBox()
+          const to = await second.boundingBox()
+          expect(from).toBeTruthy()
+          expect(to).toBeTruthy()
+          await page.setDragInterception(true)
+          try {
+            const [response] = await Promise.all([
+              page.waitForResponse(res =>
+                res.request().method() === 'PUT' && /\/api\/editor\/secure\/pattern\/\d+\?/.test(res.url())
+              ),
+              page.mouse.dragAndDrop(
+                {x: from.x + from.width / 2, y: from.y + from.height / 2},
+                {x: to.x + to.width / 2, y: to.y + to.height / 2}
+              )
+            ])
+            expect(response.ok()).toBe(true)
+          } finally {
+            await page.setDragInterception(false)
+          }
+          await page.reload({waitUntil: 'networkidle0'})
+          await openPattern()
+        }
+
+        await openPattern()
+        const initialOrder = await getStopOrder()
+        expect(initialOrder).toHaveLength(2)
+        await dragAndSave()
+        expect(await getStopOrder()).toEqual([...initialOrder].reverse())
+
+        // Restore the order expected by the timetable tests.
+        await dragAndSave()
+        expect(await getStopOrder()).toEqual(initialOrder)
+      }, defaultTestTimeout, 'should create pattern')
+
       makeEditorEntityTest('should update pattern data', async () => {
         // change pattern name by appending to end
         // begin editing
