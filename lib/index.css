@@ -8,10 +8,7 @@
 
 @import url(/node_modules/bootstrap/dist/css/bootstrap.min.css);
 
-@import url(/node_modules/react-select/dist/react-select.css);
-
 @import url(/node_modules/react-virtualized/styles.css);
-@import url(/node_modules/react-virtualized-select/styles.css);
 @import url(/node_modules/rc-slider/assets/index.css);
 @import url(/node_modules/react-toggle/style.css);
 @import url(/node_modules/react-toastify/dist/ReactToastify.min.css);
