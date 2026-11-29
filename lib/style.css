@@ -1118,7 +1118,7 @@ h4.line:after {
 }
 
 /* Match the native select chevron while keeping the tree widget's open state. */
-.GtfsEditor .route-type-select .dropdown-trigger.arrow::after {
+.GtfsEditor .route-type-select .dropdown .dropdown-trigger.arrow[aria-expanded]::after {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   content: "";
@@ -1131,7 +1131,7 @@ h4.line:after {
   width: .45rem;
 }
 
-.GtfsEditor .route-type-select .dropdown-trigger.arrow.top::after {
+.GtfsEditor .route-type-select .dropdown .dropdown-trigger.arrow[aria-expanded="true"]::after {
   transform: translateY(-30%) rotate(225deg);
 }
 
