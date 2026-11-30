@@ -1,6 +1,6 @@
 // React DnD 16 APIs used by the pattern stop editor.
 declare module "react-dnd" {
-  declare type Identifier = string | symbol;
+  declare type Identifier = string;
   declare type ConnectNode = (node: ?HTMLElement) => mixed;
   declare type DragSourceMonitor = { didDrop(): boolean };
 
