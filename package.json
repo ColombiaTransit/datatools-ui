@@ -78,7 +78,6 @@
     "react-dom": "18.3.1",
     "react-dropdown-tree-select": "2.8.0",
     "react-dropzone": "20.2.1",
-    "react-flip-move": "^3.0.4",
     "react-leaflet": "4.2.1",
     "react-pure-render": "^1.0.2",
     "react-redux": "9.2.0",
