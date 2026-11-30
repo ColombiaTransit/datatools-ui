@@ -60,8 +60,11 @@ kbd {
   padding: 40px 20px 60px 20px;
 }
 
-.feed-source-toolbar-formgroup label {
-  margin-right: 10px;
+/* The native date picker already occupies the trailing icon position. */
+.exception-date-picker input[type='date'].form-control.is-valid,
+.exception-date-picker input[type='date'].form-control.is-invalid {
+  background-image: none;
+  padding-inline-end: 0;
 }
 
 .datatools-dialog {
