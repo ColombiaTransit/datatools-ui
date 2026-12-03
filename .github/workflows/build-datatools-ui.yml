@@ -2,7 +2,7 @@ name: Build Datatools UI image
 
 on:
   push:
-    branches: [dev, react18-preview]
+    branches: [dev, react18-preview, react19-preview]
   workflow_dispatch:
 
 jobs:
