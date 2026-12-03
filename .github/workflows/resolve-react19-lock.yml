@@ -1,0 +1,19 @@
+name: Resolve React 19 lockfile
+on:
+  push:
+    branches: [work/react19-lock]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Find React and Leaflet compatibility points
+        run: git grep -nE 'findDOMNode|LeafletProvider|ReactDOM\.(render|hydrate|unmountComponentAtNode)|react-dom/test-utils|\.defaultProps\s*=' -- lib __tests__ || true
+      - run: yarn install --ignore-scripts --non-interactive
+      - name: Show lockfile patch
+        run: git --no-pager diff -- yarn.lock
