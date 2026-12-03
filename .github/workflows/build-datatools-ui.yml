@@ -50,9 +50,17 @@ jobs:
           jq -r '"Compressed layers: \([.layers[].size] | add) bytes"' <<< "$manifest"
 
           docker network create ui-smoke
-          trap 'docker rm -f ui-smoke api-smoke >/dev/null 2>&1 || true; docker network rm ui-smoke >/dev/null' EXIT
+          cleanup() {
+            if [ "$?" -ne 0 ]; then
+              docker logs ui-smoke || true
+              docker logs api-smoke || true
+            fi
+            docker rm -f ui-smoke api-smoke >/dev/null 2>&1 || true
+            docker network rm ui-smoke >/dev/null
+          }
+          trap cleanup EXIT
           docker run -d --name ui-smoke --network ui-smoke -p 127.0.0.1:9966:9966 "$image"
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:9966/ -o ui-index.html
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 30 -fsS http://127.0.0.1:9966/ -o ui-index.html
           grep -q '/dist/index.js' ui-index.html
           curl -fsS http://127.0.0.1:9966/feed/smoke/edit/route/7/trippattern/5 | cmp ui-index.html
           curl -fsSI http://127.0.0.1:9966/dist/index.js | grep -qi '^Cache-Control: no-cache'
