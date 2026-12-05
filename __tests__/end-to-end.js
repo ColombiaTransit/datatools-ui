@@ -732,7 +732,10 @@ function getInnerHTMLWithoutComments (element: any): string {
   while (walker.nextNode()) {
     comments.push(walker.currentNode)
   }
-  comments.forEach(comment => comment.remove())
+  comments.forEach(comment => {
+    const parent = comment.parentNode
+    if (parent) parent.removeChild(comment)
+  })
   return root.innerHTML
 }
 
