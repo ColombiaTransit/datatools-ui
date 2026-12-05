@@ -1,9 +1,16 @@
 # {{ product_name }}
-The {{ product_name }} suite provides web-based tools for creating, managing, evaluating, and publishing transit data, specifically data stored in the General Transit Feed Specification (GTFS) format.
 
-![feed-profile](https://datatools-builds.s3.amazonaws.com/docs/intro/feed-profile.png)
+Create, edit, validate and publish GTFS feeds using the
+[ColombiaTransit UI](https://github.com/ColombiaTransit/datatools-ui) and
+[server](https://github.com/ColombiaTransit/datatools-server).
 
-To get started, click a topic from the table of contents on the left pane.
+- [Deploy and update Datatools](dev/deployment.md) with Portainer or Docker
+  Compose, Traefik, Keycloak, MongoDB and PostgreSQL.
+- [Import feeds from Transitland or Mobility Database](dev/feed-catalogs.md).
+- [Manage projects and feeds](user/managing-projects-feeds.md) or start with
+  the [GTFS editor](user/editor/getting-started.md).
+- [Build and test the fork](dev/development.md) or review the
+  [upgrade and migration guide](dev/migration.md).
 
-## Contact
-If users need to report bugs or require further assistance, please email [{{ support_email }}](mailto:{{ support_email }}).
+Report UI and editor issues in the [UI repository](https://github.com/ColombiaTransit/datatools-ui/issues).
+Report API and server issues in the [server repository](https://github.com/ColombiaTransit/datatools-server/issues).

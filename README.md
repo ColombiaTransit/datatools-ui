@@ -57,11 +57,11 @@ data and plan the migration before changing the image tag. See the
 [MongoDB 8.0 upgrade instructions](https://www.mongodb.com/docs/manual/release-notes/8.0-upgrade-standalone/)
 and the [PostgreSQL upgrade documentation](https://www.postgresql.org/docs/17/upgrading.html).
 
-Deployment functionality will not work, and persistence may only work in certain cases (look into Docker volumes for more info).
+The named volumes preserve application data, GTFS data, and server configuration. OpenTripPlanner deployment requires separate OTP infrastructure.
 
 ## Configuration
 
-This repository serves as the front end UI for the Data Manager application. It must be run in conjunction with [datatools-server](https://github.com/conveyal/datatools-server)
+This repository serves as the front end UI for the Data Manager application. It must be run in conjunction with [datatools-server](https://github.com/ColombiaTransit/datatools-server)
 
 ### Serve Datatools through an existing Traefik instance
 
@@ -181,9 +181,10 @@ assign project and feed access through the Datatools OIDC grants API.
 
 ## Documentation
 
-View the [latest release documentation](http://data-tools-docs.ibi-transit.com/en/latest/) at ReadTheDocs for more info on deployment and development as well as a user guide.
-
-Note: `dev` branch docs (which refer to the default `branch` and are more up-to-date and accurate for most users) can be found [here](http://data-tools-docs.ibi-transit.com/en/dev/).
+The [ColombiaTransit documentation site](https://colombiatransit.github.io/datatools-ui/)
+tracks `dev`. See the [deployment guide](docs/dev/deployment.md),
+[feed catalog setup](docs/dev/feed-catalogs.md), and
+[development guide](docs/dev/development.md) for the Markdown sources.
 
 ## Getting in touch
 

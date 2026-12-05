@@ -1,6 +1,6 @@
-site_name: TRANSIT-data-tools Docs
-site_url: !ENV [SITE_URL, 'http://conveyal-data-tools.readthedocs.io']
-repo_url: https://github.com/ibi-group/datatools-ui
+site_name: ColombiaTransit Datatools
+site_url: !ENV [SITE_URL, 'https://colombiatransit.github.io/datatools-ui/']
+repo_url: https://github.com/ColombiaTransit/datatools-ui
 docs_dir: docs
 site_dir: target/mkdocs
 theme: readthedocs
@@ -13,11 +13,14 @@ plugins:
     on_undefined: strict
 
 extra:
-  product_name: Arcadis TRANSIT-data-tools
-  support_email: otpdtsupport@arcadis.com
+  product_name: ColombiaTransit Datatools
 
 nav:
 - Home: 'index.md'
+- Administration:
+  - Deployment: 'dev/deployment.md'
+  - Feed catalogs: 'dev/feed-catalogs.md'
+  - Migration: 'dev/migration.md'
 - Data Manager:
   - 'Introduction': 'user/introduction.md'
   - 'Managing Projects & Feeds': 'user/managing-projects-feeds.md'
@@ -36,9 +39,7 @@ nav:
   - Adding a deployment server: 'user/add-deployment-server.md'
   - Deploying GTFS feeds to OTP: 'user/deploying-feeds.md'
 - For Developers:
-  - Deployment: 'dev/deployment.md'
   - Development: 'dev/development.md'
-  - Migration: 'dev/migration.md'
   - Localization: 'dev/localization.md'
   - API Interaction: 'dev/api_interaction.md'
 - Appendices:

@@ -14,6 +14,13 @@ Clicking on a project in the main project listing will take you to the detailed 
 
 The **Settings** tab can be expanded to reveal optional properties that can be specified for the project. These include the location of the project's geographic coverage area (specified as a rectangular region) and the default time zone. These values, when provided, are used to populate the corresponding feed-level properties when creating new feeds within this project.
 
+## Import feed sources from a catalog
+
+Open a project you can edit and use the **Actions** menu to sync from
+Transitland or Mobility Database after your administrator enables the relevant
+extension. Set the project bounds first if you want to limit the import
+geographically. See [Synchronize feed catalogs](../dev/feed-catalogs.md).
+
 ## Creating a Feed Source
 
 To the left of the Project Settings panel is the **Feed Sources** panel. Feed Sources are the core of a project, and are documented in more detail below. 
