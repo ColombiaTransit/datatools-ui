@@ -715,7 +715,7 @@ components:
     route:
       title: Edit routes
       label: Routes
-    scheduleExceptions:
+    scheduleexception:
       title: Edit schedule exceptions
       label: Schedule Exceptions
     stop:
