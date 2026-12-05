@@ -1,0 +1,37 @@
+name: Inspect React 18 CodeQL findings
+
+on:
+  push:
+    branches: [inspect-react18-codeql]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['1d9b865a6a875dadb3ab3eb6b08c020368873a2e', 'ab629b9db24c1400e17f01b44508243e304f6976']
+        language: [javascript, python]
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: github/codeql-action/init@v2
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/autobuild@v2
+      - uses: github/codeql-action/analyze@v2
+        with:
+          upload: false
+          output: codeql-results
+      - name: Print high severity rule IDs and locations
+        run: |
+          jq -r '.runs[] | .tool.driver.rules as $rules | .results[] |
+            (.ruleId as $id | $rules[] | select(.id == $id) |
+            .properties["security-severity"] // "0") as $severity |
+            select(($severity | tonumber) >= 7) |
+            [.ruleId, $severity, .locations[0].physicalLocation.artifactLocation.uri,
+            .locations[0].physicalLocation.region.startLine] | @tsv' codeql-results/*.sarif
