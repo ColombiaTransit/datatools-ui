@@ -19,19 +19,16 @@ jobs:
       - uses: actions/checkout@v3
         with:
           ref: ${{ matrix.ref }}
-      - uses: github/codeql-action/init@v2
+      - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
-      - uses: github/codeql-action/autobuild@v2
-      - uses: github/codeql-action/analyze@v2
+      - uses: github/codeql-action/autobuild@v4
+      - uses: github/codeql-action/analyze@v4
         with:
-          upload: false
+          upload: never
           output: codeql-results
-      - name: Print high severity rule IDs and locations
+      - name: Print rule IDs and locations
         run: |
           jq -r '.runs[] | .tool.driver.rules as $rules | .results[] |
-            (.ruleId as $id | $rules[] | select(.id == $id) |
-            .properties["security-severity"] // "0") as $severity |
-            select(($severity | tonumber) >= 7) |
-            [.ruleId, $severity, .locations[0].physicalLocation.artifactLocation.uri,
+            [.ruleId, .level, .locations[0].physicalLocation.artifactLocation.uri,
             .locations[0].physicalLocation.region.startLine] | @tsv' codeql-results/*.sarif
