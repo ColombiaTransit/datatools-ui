@@ -723,10 +723,17 @@ async function goto (url: string, options?: any) {
 }
 
 /**
- * Strips react tags from a string.
+ * Returns markup for assertions without the comment nodes inserted by React.
  */
-function stripReactTags (str: any): any {
-  return str.replace(/<!--[\s\w-:/]*-->/g, '')
+function getInnerHTMLWithoutComments (element: any): string {
+  const root = element.cloneNode(true)
+  const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_COMMENT)
+  const comments = []
+  while (walker.nextNode()) {
+    comments.push(walker.currentNode)
+  }
+  comments.forEach(comment => comment.remove())
+  return root.innerHTML
 }
 
 /**
@@ -750,15 +757,7 @@ async function getHref (element: any) {
  */
 async function getInnerHTML (element: any) {
   log.info(`getting innerHTML for element: ${element}`)
-  const html = await page.evaluate(
-    el => {
-      const _el = (el: any)
-      // make flow happy cause flow-typed page.$eval doesn't get specifc enough
-      return _el.innerHTML
-    },
-    element
-  )
-  return stripReactTags(html)
+  return page.evaluate(getInnerHTMLWithoutComments, element)
 }
 
 /**
@@ -766,12 +765,7 @@ async function getInnerHTML (element: any) {
  */
 async function getInnerHTMLFromSelector (selector: string) {
   log.info(`getting innerHTML for selector: ${selector}`)
-  const html = (await page.$eval(selector, el => {
-    const _el = (el: any)
-    // make flow happy cause flow-typed page.$eval doesn't get specifc enough
-    return _el.innerHTML
-  }): any)
-  return stripReactTags(html)
+  return page.$eval(selector, getInnerHTMLWithoutComments)
 }
 
 /**
