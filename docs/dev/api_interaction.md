@@ -5,9 +5,16 @@ endpoints needed to load and process a GTFS file are REST-based. The endpoints
 used to explore a feed's contents (i.e., retrieve routes, stops, trips, etc.)
 or its validation issues are [GraphQL](http://graphql.org/)-based.
 
-NOTE: for all curl commands shown below, be sure to replace `$your_auth_token`
-with a valid [Auth0 access token](https://auth0.com/docs/tokens/access-token).
-The server is assumed to be hosted at `http://localhost:4000`.
+The examples use a local server at `http://localhost:4000`. Use the public
+HTTPS URL for your deployed stack.
+
+On the ColombiaTransit stack, sign in through Keycloak and make requests using
+the same-origin Datatools session cookie. See the
+[OIDC session and API instructions](https://github.com/ColombiaTransit/datatools-server#oidc-login-preview).
+For requests that change data, include an `Origin` header matching the
+configured public URL. The bearer-token headers in the examples below are
+for legacy Auth0 deployments. In that mode, substitute a valid Auth0 access
+token for `$your_auth_token`.
 
 ## Creating a project and feed source
 Before loading GTFS into the application, a feed source (and its containing

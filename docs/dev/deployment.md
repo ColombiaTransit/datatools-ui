@@ -1,248 +1,154 @@
-# Deployment
+# Deploy the ColombiaTransit stack
 
-## Prerequisites
+Datatools combines the GTFS editor and manager with a Java API. The
+ColombiaTransit Compose stack runs the UI and API behind an existing Traefik
+instance and uses an external Keycloak realm for sign-in.
 
-The application consists of two repositories: a [Spark-powered Java backend](https://github.com/ibi-group/datatools-server)
-and a [Javascript frontend written with React and Redux](https://github.com/ibi-group/datatools-ui).
-To install and deploy the application, you will need Java 8 and Maven for the
-[datatools-server](https://github.com/ibi-group/datatools-server)
-and Node (>= v20 required, >= v22 recommended), npm and Yarn for the
-[datatools-ui](https://github.com/ibi-group/datatools-ui).
+| Component | Stack default |
+| --- | --- |
+| UI | `ghcr.io/colombiatransit/datatools-ui:dev` on NGINX |
+| API | `ghcr.io/colombiatransit/datatools-server:dev` on JDK 21 |
+| Application data | MongoDB 8.0 in `dt-mongo` |
+| GTFS data | PostgreSQL 17 in `dt-postgres` |
+| Server configuration | `dt-server-config`, mounted at `/config` |
+| Database network | Internal `database` network without published database ports |
 
-User authentication is done via [Auth0](http://auth0.com). You will need an
-Auth0 account and application to use the Data Manager.
+## Install or update
 
-Two databases are required for the application:
-
-- [MongoDB](https://www.mongodb.com/) (>=v2.6.4) is used to store application-level data (e.g., persisting projects and feed sources) and
-- [PostgreSQL](https://www.postgresql.org/) (>=v9.6) for use by [gtfs-lib](https://github.com/conveyal/gtfs-lib) to store GTFS data.
-
-## Installation and Basic Configuration
-
-Clone the repo and change to the project directory:
-
-```bash
-$ git clone https://github.com/ibi-group/datatools-ui.git
-$ git clone https://github.com/ibi-group/datatools-server.git
-```
-
-Copy the included configuration `env` templates for both the server and UI repos:
+Use [`docker/docker-compose.yml`](https://github.com/ColombiaTransit/datatools-ui/blob/dev/docker/docker-compose.yml)
+in a Portainer stack or from the repository's `docker/` directory on a Docker
+host. Configure the [Traefik routes](#serve-datatools-through-an-existing-traefik-instance)
+and [Keycloak settings](#openid-connect-sign-in) first. Then deploy or, from the
+shell, run:
 
 ```bash
-$ cp datatools-ui/configurations/default/env.yml.tmp datatools-ui/configurations/default/env.yml
-$ cp datatools-server/configurations/default/env.yml.tmp datatools-server/configurations/default/env.yml
+cd docker
+docker compose pull
+docker compose up -d
 ```
 
-You'll then need to supply Auth0 account information (see below) and API keys
-for various services used in the application.
+For Portainer updates, update the stack definition from Git or paste the revised
+Compose file. Preserve the stack name and its volumes, and select **Re-pull image
+and redeploy**. Keep the UI and server images in step when deploying features
+that span both. Set `DATATOOLS_UI_IMAGE` and `DATATOOLS_SERVER_IMAGE` to a
+specific tag or digest when you need a reproducible deployment or image rollback.
+Use the UI and server [workflow histories](development.md#builds-and-ci) to locate
+the published image references.
 
-The default
-[server.yml](https://github.com/ibi-group/datatools-server/blob/dev/configurations/default/server.yml.tmp) for `datatools-server` and
-[settings.yml](https://github.com/ibi-group/datatools-ui/blob/dev/configurations/default/settings.yml) for
-`datatools-ui` should work out of the box, but you may want to specify
-alternative settings files outside of these repositories.
-These can be specified as a directory during `datatools-ui` build:
+Before updating an existing stack, check the MongoDB and PostgreSQL versions
+and take backups. Use the [migration guide](migration.md) for database major
+version changes.
 
-```bash
-$ env YAML_CONFIG /path/to/configurations/dir yarn build
-```
+## Serve Datatools through an existing Traefik instance
 
-AND as individual file args for `datatools-server`:
+The main Compose file registers the UI and API with Traefik's Docker provider.
+The separate Traefik file-provider configuration defines HTTPS routing.
+It sends `/api` and its subpaths to the server and other paths to the UI on the
+same hostname.
 
-```bash
-$ java -jar target/dt-v1.0.0.jar /path/to/env.yml /path/to/server.yml
-```
-In `datatools-server:server.yml`, be sure to update the paths for the place where databases will be stored:
+1. Make sure Traefik has the Docker and file providers enabled and is connected
+   to the existing external Docker network `traefik_default`.
+2. Add the routing example below as `datatools.yml` in the Traefik file provider's dynamic
+   configuration directory. Replace `datatools.example.org` in both rules,
+   adjust `websecure` if your HTTPS entry point has a different name, and
+   provide a certificate for the hostname through your Traefik TLS setup.
+   If you use a named certificate resolver, set `tls.certResolver` on both routers.
+3. Set `application.public_url` in `docker/server/server.yml` to the same HTTPS
+   origin. Configure authentication before routing public traffic to Datatools.
+   For Keycloak, see the [OIDC setup](#openid-connect-sign-in). Apply the change to the
+   [active configuration volume](#server-configuration-volume).
+
+Only the UI and API join the shared Traefik network, and neither publishes a
+host port. The Docker provider can also generate routers from its `defaultRule`
+for containers with service registration labels. Review that rule and the
+entry points in your Traefik configuration.
 
 ```yaml
-application:
-  data:
-    gtfs: /path/to/gtfs/storage
+http:
+  routers:
+    datatools-api:
+      rule: "Host(`datatools.example.org`) && (Path(`/api`) || PathPrefix(`/api/`))"
+      entryPoints: [websecure]
+      service: datatools-api@docker
+      tls: {}
+    datatools-ui:
+      rule: "Host(`datatools.example.org`)"
+      entryPoints: [websecure]
+      service: datatools-ui@docker
+      tls: {}
 ```
 
-### Database setup
+Forward the API path with its `/api` prefix. Only the UI and API join
+`traefik_default`. Keycloak, map tiles, and GraphHopper can run separately.
 
-#### GTFS data storage
-GTFS data storage is handled by whichever standard RDBMS you prefer. However,
-the application has been significantly tuned and optimized for PostgreSQL 9, so
-we highly recommend using PostgreSQL.
+## Server configuration volume
 
-Once PostgreSQL is installed and the service has been started, create the
-database for instance by using the CLI [createdb](https://www.postgresql.org/docs/9.1/app-createdb.html):
-```bash
-$ createdb gtfs_storage_db
-```
-Pass the URL of the database in the `datatools-server`'s
-[env.yml](https://github.com/ibi-group/datatools-server/blob/dev/configurations/default/env.yml.tmp)
-(and optionally add additional connection variables):
-```yaml
-GTFS_DATABASE_URL: jdbc:postgresql://localhost/gtfs_storage_db
-# GTFS_DATABASE_USER:
-# GTFS_DATABASE_PASSWORD:
-```
+Compose stores the server configuration in the named volume `dt-server-config`.
+On startup, `datatools-config` copies missing files from `/datatools-build/docker/server/`
+inside the UI image. Datatools reads the volume at `/config`. Existing
+`env.yml` and `server.yml` files in the volume are preserved. Custom UI
+images built with this project's Dockerfile include these templates as well.
 
-#### Application data storage
-Application data storage (i.e., where projects, feed sources, and feed versions
-are stored) is handled by MongoDB. There is no need to manually initialize a
-database in MongoDB (MongoDB will handle this automatically if you prefer).
-Connection details for MongoDB are also set in the `datatools-server`'s
-[env.yml](https://github.com/ibi-group/datatools-server/blob/dev/configurations/default/env.yml.tmp):
-```yaml
-MONGO_URI: # defaults to localhost:27017 (MongoDB default) if empty
-MONGO_DB_NAME: application_db
-```
-
-### Setting up Auth0
-Auth0 is used for authentication in the application. If you don't need authentication (e.g., if you're running locally or on a secured network), you can set `DISABLE_AUTH` to true for both the server and UI configurations (`env.yml`).
-
-#### Creating account and application (client)
-1. Create an [Auth0](https://auth0.com) account (free).
-2. Once you've created an Auth0 account, create an application (client) in Auth0
-   to use with the Data Manager with the following settings:
-    - enable only `Username-Password-Authentication` connections (i.e., turn off
-      Google)
-    - set `Use Auth0 instead of the IdP to do Single Sign On` to true
-    - update the following application- and account-level settings to include
-      `http://localhost:9000` (or the domain where the application will be hosted):
-        - Account level (Account Settings > Advanced)
-            - Allowed logout URLs
-        - Application level
-            - Allowed Callback URLs
-            - Allowed Origins (CORS)
-    - Keep all other default settings
-
-#### Creating your first user
-Create your first Auth0 user through Auth0 web console (Users > Create User). In
-addition to an email and password, you'll need to supply the user with the
-following default application admin `app_metadata` (`user_metadata` should
-remain empty):
-
-```json
-{
-  "datatools": [{
-    "permissions": [
-      {
-        "type": "administer-application"
-      }
-    ],
-    "subscriptions": [],
-    "projects": [],
-    "client_id": "your-auth0-client-id"
-  }]
-}
-```
-
-#### Update `env.yml` for server and UI repos
-Update the following properties in **both** `env.yml` files to reflect the public Auth0 application settings:
-
-```yaml
-AUTH0_DOMAIN: your-auth0-domain.auth.com
-AUTH0_CLIENT_ID: your-auth0-client-id
-```
-
-Update the following properties in `datatools-server` and `env.yml` to reflect the secure Auth0 application settings.
-
-**Note:** For older Auth0 accounts or tenants, it is possible to use the Auth0 secret token with the HS256 algorithm is possible. However, newer Auth0 tenants will need to specify the absolute path of their `.pem` file in the `AUTH0_PUBLIC_KEY` property. This public key only needs to be downloaded one time for your Auth0 tenant at `https://[your_domain].auth0.com/pem`.
-
-```yaml
-AUTH0_SECRET: your-auth0-client-secret # used for pre-September 2017 Auth0 accounts
-AUTH0_PUBLIC_KEY: /location/of/auth0-account.pem # used for post-September 2017 Auth0 accounts
-AUTH0_TOKEN: your-auth0-api-token
-```
-
-**Note**: To generate the `api_token`, go to Documentation > Management API. After adding scopes, your token will appear in the input field.
-
-<img src="https://datatools-builds.s3.amazonaws.com/docs/auth0/auth0-token-generator.png" style="box-shadow: 3px 3px 3px gray; border-radius: 10px;">
-
-To allow for the creation, deletion and editing of users you must generate a token for the following scopes:
-
-- **users**:
-    - read, update, create and delete
-- **users_app_metadata**:
-    - read, update, create and delete
-
-#### Auth0 Post-Login Action Configuration: making `app_metadata` and `user_metadata` visible via token
-
-If using OIDC-conformant clients/APIs (which appears to be mandatory for new Auth0 tenants), you must set up a custom Auth0 action to add `app_metadata` and `user_metadata` to the user's id token (Note: this is not the default for older, "legacy" Auth0 accounts).
-
-To set up the action, go to Actions > Flows > Login, then under Add action > Custom, click `Create Action`. Fill in the action name and pick a recommended runtime, and click `Create`. Modify the function `onExecutePostLogin` as follows, then click `Save Draft`:
-
-```js
-exports.onExecutePostLogin = async (event, api) => {
-  if (event.authorization) {
-    const namespace = 'http://datatools';
-    api.idToken.setCustomClaim(`${namespace}/user_metadata`, event.user.user_metadata);
-    api.idToken.setCustomClaim(`${namespace}/app_metadata`, event.user.app_metadata);
-  }
-};
-```
-If you want the rule to apply only to specific clients, you can retain the conditional block that checks the `context.clientID` value. Otherwise, you can remove this conditional block if it's not needed.
-This rule will ensure that `app_metadata` and `user_metadata` are included in the user's token, as required for OIDC-conformant clients/APIs in new Auth0 tenants.
-
-You can test the action with mock token data using the Test tab. Once ready, click `Deploy`, then click `Back to Flow`.
-In the diagram, drag the action between the Start and Complete steps, then click `Apply`.
-You can test that the action is correctly executed by logging-in to datatools with an admin user
-and checking that the Admin functionality is available.
-
-## Building and Running the Application
-
-Install the Javascript dependencies for `datatools-ui` using yarn:
+Start with copies of the active files for existing deployments and keep a backup.
+After editing the files under `docker/server/`, copy the changed file into the
+volume. Run only the copy command for the file you changed. From `docker/`, on the Docker
+host or using its Docker context with the same Compose project name as
+the Portainer stack, run:
 
 ```bash
-$ cd datatools-ui
-$ yarn
+docker compose run --rm --no-deps -T --entrypoint /bin/sh datatools-config -ec \
+  'umask 077; cat > /config/env.yml.new && mv /config/env.yml.new /config/env.yml' < server/env.yml
+docker compose run --rm --no-deps -T --entrypoint /bin/sh datatools-config -ec \
+  'umask 077; cat > /config/server.yml.new && mv /config/server.yml.new /config/server.yml' < server/server.yml
+docker compose restart datatools-server
 ```
 
-For an S3 static deployment, install and configure the AWS CLI, then build and upload the UI:
+## OpenID Connect sign-in
 
-```bash
-$ npm run deploy -- s3://$S3_BUCKET_NAME/dist
-```
+Follow the [Keycloak server setup guide](https://github.com/ColombiaTransit/datatools-server/blob/dev/docs/keycloak-setup.md)
+for the external identity provider. Set `application.public_url` in the active
+server configuration volume to the HTTPS origin shared by the UI and API.
 
-Package `datatools-server` using Maven:
+Set these variables in Portainer's stack environment or in `docker/.env` when
+running Compose from the shell.
 
-```bash
-$ cd datatools-server
-$ mvn package
-```
+| Variable | Value |
+| --- | --- |
+| `OIDC_ISSUER` | The exact issuer URL from the Keycloak realm's discovery document. Required. |
+| `OIDC_CLIENT_SECRET` | The confidential client's secret. Required. Supply it through the deployment environment and keep it out of Git. |
+| `OIDC_CLIENT_ID` | The Keycloak client ID. Defaults to `datatools`. |
+| `OIDC_ADMIN_SUBJECT` | Leave empty for the initial deployment. Set it after the first sign-in using the steps below. |
 
-Deploy `datatools-server` with Java:
+The Compose file passes these variables to the Datatools server. The UI selects
+OIDC when `/api/manager/public/appinfo` returns `"authMode": "oidc"`.
 
-```bash
-$ java -jar target/dt-v1.0.0.jar /path/to/env.yml /path/to/server.yml
-```
+### Verify the first sign-in and grant administrator access
 
-`Datatools-server` should now be running at `http://localhost:9000`
-(or whatever port you specified in `server.yml`).
-`Datatools-ui` assets are obtained from the `dist`
-folder relative the url specified in `server.yml` at `application.client_assets_url`.
-While running a development server of datatools-ui,
-these assets are delivered to the client using budo,
-so the links defined in the backend `server.yml` are only used in a production setting.
+1. Deploy the stack and open `/api/manager/public/appinfo` on the public
+   hostname. Confirm that it returns `"authMode": "oidc"` and that
+   `config.application.public_url` matches the public HTTPS origin. If the URL
+   is still the default, update `server.yml` in the existing configuration
+   volume using the instructions above.
+2. Sign in through the UI with the intended administrator's Keycloak account.
+   The dashboard shows **Standard user** until an administrator subject is
+   configured. In the same browser session, open `/api/auth/oidc/session` and
+   copy `user.subject`.
+3. Set `OIDC_ADMIN_SUBJECT` to that value in Portainer and update or redeploy
+   the existing stack so the server container receives the changed environment.
+   A restart of the existing container keeps its old environment. If you use
+   Compose from the shell, run `docker compose up -d datatools-server`.
+4. Refresh the dashboard. It should show **Application admin** and the **Admin**
+   button. The session endpoint should now return
+   `"applicationAdmin": true` under `permissions`.
 
-## Configuring Modules
+In OIDC mode, the browser uses the Datatools session cookie for API requests.
+The sign-out button ends that session. The identity provider can still have an
+active single sign-on session. See [Managing users](../user/managing-users.md)
+for assigning project and feed access.
 
-The application contains a number of optional modules that each require their
-own configuration settings and resources. At minimum, each module must be set to
-`enabled: true` and may require additional configuration.
+## Editor maps and routing
 
-**Note:** for `datatools-server` `v3.0.0`, the `editor` and `r5_network` should be
-disabled because they have not been refactored to handle updates to the loading
-of GTFS data into an RDBMS. Please use `v2.0.0` or wait for releases following
-`v3.0.0`.
-
-### Editor
-
-Enables the GTFS Editor module.
-
-#### List of configuration settings
-
-- `MAPZEN_TURN_BY_TURN_KEY`
-- `MAPBOX_MAP_ID`
-- `MAPBOX_ACCESS_TOKEN`
-- `R5_URL` (optional parameter for r5 routing in editor pattern drawing)
-
-#### Background maps
+### Background maps
 
 Set `MAP_BASE_LAYERS` in the UI's `env.yml` to configure the background map
 choices. Each entry has a unique `id` and `name`, a standard 256-pixel XYZ
@@ -253,9 +159,9 @@ from the ColombiaTransit tile server.
 
 With no configured layers, the editor uses its built-in Mapbox choices, or the
 existing single tile URL override in `MAP_BASE_URL` if set. Rebuild the UI after
-editing `env.yml`.
+editing its build-time `env.yml`.
 
-#### Private GraphHopper for the editor
+### Private GraphHopper for the editor
 
 Use matching UI and server builds that include the GraphHopper proxy. Deploy
 the Datatools API and UI on the same origin, with `/api` routed to the server.
@@ -265,87 +171,31 @@ On the server, set `GRAPHHOPPER_URL` to the base URL or `/route` URL of the
 private instance, using the same value provisioned for ColombiaTransit GTFS
 jobs. Set `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` on the server if the
 origin uses Cloudflare Access. Set `GRAPHHOPPER_USER_AGENT` on the server if
-the origin requires a specific User-Agent. These settings can be passed as
-server process environment variables or in the server's private `env.yml`.
+the origin requires a specific User-Agent. Put these settings in the active private server `env.yml` or explicitly pass
+those variables into the `datatools-server` container under `environment` in
+Compose. Portainer stack variables reach the container when Compose passes
+them through.
 
 The server uses the `bus` profile for street routing and applies the editor's
 existing feed permissions. Keep authentication enabled on exposed
 deployments. Rail routing still uses the existing rail configuration.
 
-### R5 network validation
+## Application logo
 
-While the application handles basic validation even without the `r5_network`
-module enabled, this module allows for enhanced accessibility- and map-based
-validation.
+The UI image serves the bundled logo and favicon at
+`/branding/datatools-logo.png`. Fresh stacks use it for the sidebar and welcome
+page. If your existing server configuration volume still points to the old logo,
+set `application.logo`, `application.logo_large` and
+`application.shortcut_icon_url` in `server.yml` to
+`/branding/datatools-logo.png`. Apply the file using the volume instructions
+above and restart Datatools Server. Pull and redeploy the updated UI image to
+serve the new asset.
 
-#### List of configuration settings
+## Modules and publishing feeds
 
-- `OSM_VEX` - `datatools-server:env.yml` the validator requires the URL of a
-running instance of the [OSM vex server](https://github.com/conveyal/vanilla-extract).
-
-### Alerts
-
-Enables the real-time alerts module.
-
-#### List of configuration settings
-
-- `use_extension` - extension key to use for alerts
-- `url`
-- Requires `gtfsapi` module
-
-### GTFS+ (`gtfsplus`)
-
-Enables the GTFS+ module.
-
-### Deployment
-
-Enables the OTP automated deployments module.
-
-#### List of configuration settings
-
-- `OSM_VEX` - `datatools-server:env.yml`  the validator requires the URL of a
-running instance of the [OSM vex server](https://github.com/conveyal/vanilla-extract).
-
-### GTFS API
-
-Supports other modules with API endpoints for getting GTFS entities (routes,
-stops, etc.)
-
-#### List of configuration settings
-
-- `load_on_fetch` - whether to load GTFS feeds when new feed is detected
-- `load_on_startup` - whether to load GTFS feeds on application startup
-- `use_extension` - which extension to connect to
-- `update_frequency` - update frequency for GTFS API (in seconds). Comment
-  out to disable updates.
-
-## Configuring Extensions
-
-The application supports integration with several third-party resources for
-retrieving feeds.
-
-### Integration with [transit.land](https://transit.land/)
-
-Ensure that the `extensions:transitland:enabled` flag is set to `true` in
-`config.yml`:
-
-```yaml
-extensions:
-  transitland:
-    enabled: true
-    api: https://transit.land/api/v1/feeds
-```
-
-### Integration with [TransitFeeds](http://transitfeeds.com/)
-**Note**: TransitFeeds is not regularly updated and is being replaced by the [MobilityData Database](https://database.mobilitydata.org/)
-
-Ensure that the `extensions:transitfeeds:enabled` flag is set to `true` in
-`config.yml`, and provide your API key:
-
-```yaml
-extensions:
-  transitfeeds:
-    enabled: true
-    api: http://api.transitfeeds.com/v1/getFeeds
-    key: your-api-key
-```
+The active `server.yml` controls modules such as `editor`, `gtfsapi`,
+`gtfsplus`, and `deployment`. For catalog imports, see
+[Feed catalogs](feed-catalogs.md). For optional deployment to an existing
+OpenTripPlanner environment, see [Deploying feeds to OTP](../user/deploying-feeds.md).
+The Compose stack supplies the editor, API and databases. OTP and the
+external services for its deployment are provisioned separately.

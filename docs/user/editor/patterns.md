@@ -156,7 +156,9 @@ While editing a pattern shape, there are a few behaviors you should be aware of:
 - **Show stops** - Toggles whether stops are visible because sometimes stop markers can get in the way when trying to draw shapes.
 - **Show tooltips:** Toggles whether to show tips when hovering over a segment, e.g. "Click to edit segment" or "Click to add control point". 
 
-![pattern shape editing options](../../img/pattern-shape-panel.png)
+On the ColombiaTransit stack, **Snap to streets** uses the configured
+[private GraphHopper bus routing](../../dev/deployment.md#private-graphhopper-for-the-editor).
+Use **Avoid highways in routing** for the selected street alignment.
 
 ### Editing modes
 

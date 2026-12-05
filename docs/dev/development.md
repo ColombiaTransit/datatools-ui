@@ -1,52 +1,66 @@
-# Development
-These instructions should allow you to get TRANSIT-data-tools / Editor / Catalogue up and running within an integrated development environment, allowing you to work on the code and debug it. We all use IntelliJ so instructions will currently be only for that environment.
-## Components
-The system is made up of two different projects:
+# Develop the ColombiaTransit fork
 
-- https://github.com/catalogueglobal/datatools-ui the Javascript frontend
-- https://github.com/catalogueglobal/datatools-server the Java-based backend
+| Repository | Toolchain |
+| --- | --- |
+| [datatools-ui](https://github.com/ColombiaTransit/datatools-ui) | Node 22 in the container build, Yarn, Vite, React 19, Bootstrap 5, React Leaflet 5 and React DnD 16 |
+| [datatools-server](https://github.com/ColombiaTransit/datatools-server) | JDK 21, Maven, Java 11 source and bytecode targets |
 
-You'll need to clone both of these repos locally.
-The backend (datatools-server) depends on another library called gtfs-lib, which we have been heavily modifying. So rather than automatically including that library as a dependency in the backend build, you'll want to clone that repo as well so you can see and edit its source code. It's at: https://github.com/conveyal/gtfs-lib
+Work from `dev` in both repositories. Use the
+[deployment guide](deployment.md) for a shared environment with Keycloak,
+Datatools and both databases.
 
-NOTE: to work on the current development code, check out the `sql-editor` branch of all three repositories once they are cloned.
+## Server
 
-## Back end
-In order to work on the backend and/or on gtfs-lib, which it depends on for storing and retrieving GTFS data, you'll need to add these to a project in the IDE. We use IntelliJ IDEA. The free community edition has all the features we need.
-Once you have already cloned the datatools-server and gtfs-lib Github repositories, you need to add both of these as two different "modules" to a single "project" in IntelliJ (see below). Rather than the datatools-server build fetching the pre-built gtfs-lib from the Maven central repository, we are going to configure it to use your local copy of the library, incorporating any changes you make into the build.
+Run `mvn test` with JDK 21 and the services and configuration needed by the
+tests. The Java CI workflow starts MongoDB 8.0. Maven compiles application
+and test code with Java 11 syntax and generates Java 11 bytecode.
 
-First, create a new Project in IntelliJ: **File -> New -> Project from existing sources**. Select the POM file pom.xml in the cloned datatools-server repository. This will import it as a Maven project. Click through all the import pages leaving the defaults untouched. You now have an IntelliJ project with one module: datatools-server.
+For an IDE run, import the server POM as a Maven project. Start
+`com.conveyal.datatools.manager.DataManager` with the paths to your private
+`env.yml` and `server.yml` as its two arguments. The default development API
+port is `4000`.
 
-Next, add gtfs-lib as another module to this new project already containing datatools-backend. There are multiple ways to do this, including **File -> New -> Module From Existing Sources** but we'll use the Maven Projects tool window: **View -> Tool Windows -> Maven Projects**. In this pane, click the green plus button at the top. In the Select Path dialog that pops up, choose the pom.xml file in the gtfs-lib you just cloned. Again click through all the pages accepting the defaults. You should now have one IntelliJ project with two Maven modules.
+## UI
 
-You will then need to modify the POM of datatools-backend to ensure that it includes your local copy of gtfs-lib rather than one fetched from Maven Central. The key thing is to make sure the version numbers match, i.e. that the version of gtfs-lib listed as a dependency in datatools-backend matches the version of gtfs-lib declared in the POM of your local copy of gtfs-lib. Once the version numbers match, hit the refresh button ("reload" icon) on the IntelliJ Maven tool window to recompute the dependencies.
+Start Vite from the UI repository. It listens on `http://localhost:9966`
+and proxies API requests to the local Datatools server on port `4000`.
 
-To start up the backend, use a run configuration inside the IDE rather than building and running a JAR file on the command line. In IntelliJ go to **Run -> Edit configurations**, click the plus button and choose Application. Specify the following settings:
-- Main class: `com.conveyal.datatools.manager.DataManager`
-- VM options: `-Xmx4G`
-- Program arguments: `/path/to/your/env.yml /path/to/your/server.yml`
-
-After running this configuration, the Java application should be running at [http://localhost:4000](http://localhost:4000) (or some other port that you specified).
-
-## Front end
-
-We use [Vite](https://vite.dev) to build and run while developing.
-To kick off a development server at [http://localhost:9966](http://localhost:9966):
-
-```
+```bash
 yarn start
 ```
 
-This will cause Vite to build and launch a development server at the above port, along with a proxy for the back-end API, which is assumed to be running on `http://localhost:4000`.
+To use a custom UI configuration, set `YAML_CONFIG` to the file before
+starting Vite. Run `yarn test` for lint, message lint, Flow and client tests,
+and `yarn build` for the production bundle. The container uses Node to build
+the UI, then serves the bundle with NGINX.
 
-To specify your own configuration that overrides the defaults:
+The inherited Auth0 end-to-end suite requires its own test configuration.
+See [the E2E Compose file](https://github.com/ColombiaTransit/datatools-ui/blob/dev/__tests__/e2e/docker-compose.yml).
+For a Keycloak test deployment, exercise sign-in, sign-out, a direct editor
+link, and saving and reopening a trip pattern. See the
+[migration guide](migration.md#verify-the-ui-after-an-upgrade).
 
+## Builds and CI
+
+Use the [UI Actions history](https://github.com/ColombiaTransit/datatools-ui/actions)
+and [server Actions history](https://github.com/ColombiaTransit/datatools-server/actions)
+to find the workflows that publish the `dev` container images to GHCR.
+Use the UI and API revision links to identify the deployed commits. The fork
+publishes container images through its own workflows. Upstream semantic
+release and server artifact uploads are scoped to the upstream repositories.
+
+## Documentation
+
+The Markdown source is in `docs/`. Update `mkdocs.yml` when adding a page to
+the navigation. From the UI repository, install the documentation
+dependencies and run a preview or a strict build.
+
+```bash
+python -m pip install -r docs/requirements.txt
+python -m mkdocs serve
+python -m mkdocs build --strict
 ```
-env YAML_CONFIG=/path/to/config yarn start 
-```
 
-## E2E tests
-
-The e2e tests have been Dockerized, which allows them to be run easily anywhere `docker compose` works. To run them on localhost, first create a `.env` file in the `__tests__/e2e`. `docker compose` will alert you as to which variables must be present.
-
-To run the tests, run `docker compose -f docker-compose.yml up --abort-on-container-exit` in the `__tests__/e2e/` directory.
+The **Documentation** workflow checks changes in pull requests and publishes
+changes from `dev` to GitHub Pages. Repository administrators set the
+publishing source to **GitHub Actions** in **Settings → Pages**.
