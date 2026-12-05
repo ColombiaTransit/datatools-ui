@@ -1072,6 +1072,7 @@ components:
     sortBy: Sort By
     sync:
       transitfeeds: Sync from transitfeeds
+      mobilitydatabase: Sync from Mobility Database
       transitland: Sync from transit.land
       mtc: Sync from MTC
     url: Feed download URL
