@@ -2,7 +2,7 @@ name: Build Datatools UI image
 
 on:
   push:
-    branches: [dev, react18-preview]
+    branches: [dev, react18-preview, react19-preview]
   workflow_dispatch:
 
 jobs:
@@ -25,7 +25,8 @@ jobs:
           tags: |
             type=ref,event=branch
             type=sha,format=long
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: docker/ui/Dockerfile
@@ -34,3 +35,48 @@ jobs:
             COMMIT_SHA=${{ github.sha }}
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
+      - name: Verify the published UI image
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@$IMAGE_DIGEST"
+          docker pull "$image"
+          docker image inspect --format 'Local image size: {{.Size}} bytes' "$image"
+          manifest=$(docker buildx imagetools inspect --raw "$image")
+          platform_digest=$(jq -r '.manifests[]? | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest' <<< "$manifest")
+          if [ -n "$platform_digest" ]; then
+            manifest=$(docker buildx imagetools inspect --raw "${image%@*}@$platform_digest")
+          fi
+          jq -r '"Compressed layers: \([.layers[].size] | add) bytes"' <<< "$manifest"
+
+          docker network create ui-smoke
+          cleanup() {
+            if [ "$?" -ne 0 ]; then
+              docker logs ui-smoke || true
+              docker logs api-smoke || true
+            fi
+            docker rm -f ui-smoke api-smoke >/dev/null 2>&1 || true
+            docker network rm ui-smoke >/dev/null
+          }
+          trap cleanup EXIT
+          docker run -d --name ui-smoke --network ui-smoke -p 127.0.0.1:9966:9966 "$image"
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 30 -fsS http://127.0.0.1:9966/ -o ui-index.html
+          grep -q '/dist/index.js' ui-index.html
+          curl -fsS http://127.0.0.1:9966/feed/smoke/edit/route/7/trippattern/5 | cmp ui-index.html
+          curl -fsSI http://127.0.0.1:9966/dist/index.js | grep -qi '^Cache-Control: no-cache'
+          docker logs ui-smoke | grep -Fx "Data Tools UI build $GITHUB_SHA"
+          docker exec ui-smoke sh -ec 'test -s /datatools-build/docker/server/env.yml && test -s /datatools-build/docker/server/server.yml'
+
+          docker run -d --name api-smoke --network ui-smoke --network-alias datatools-server \
+            --entrypoint sh "$image" -ec '
+              cat >/etc/nginx/conf.d/default.conf <<'"'"'EOF'"'"'
+          server {
+              listen 4000;
+              location / { return 200 "$request_method $request_uri"; }
+          }
+          EOF
+              exec nginx -g "daemon off;"
+            '
+          response=$(curl --retry 10 --retry-delay 1 --max-time 60 -fsS -X POST \
+            'http://127.0.0.1:9966/api/editor/smoke?feedId=example')
+          test "$response" = 'POST /api/editor/smoke?feedId=example'

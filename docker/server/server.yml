@@ -60,8 +60,9 @@ modules:
           normalizeSpace: true
 extensions:
   transitland:
+    # The server reads TRANSITLAND_API_KEY from its private environment.
     enabled: true
-    api: https://transit.land/api/v1/feeds
+    api: https://transit.land/api/v2/rest/feeds
   transitfeeds:
     enabled: true
     api: http://api.transitfeeds.com/v1/getFeeds
