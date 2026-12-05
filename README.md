@@ -108,6 +108,24 @@ docker compose run --rm --no-deps -T --entrypoint /bin/sh datatools-config -ec \
 docker compose restart datatools-server
 ```
 
+### Mobility Database synchronization
+
+Use server and UI images that include Mobility Database support. Follow the
+[server setup guide](https://github.com/ColombiaTransit/datatools-server#enable-mobility-database-synchronization)
+to obtain a refresh token and set `extensions.mobilitydatabase.enabled` to
+`true` in the active `server.yml`. For an existing installation, use the
+[server configuration volume steps](#server-configuration-volume) to apply
+the updated file.
+
+Set `MOBILITY_DATABASE_REFRESH_TOKEN` in the Portainer stack environment
+and redeploy the stack so the server container receives it. When deploying
+from the shell, set it in `docker/.env` and run
+`docker compose up -d --force-recreate datatools-server` from `docker/`.
+
+Reload Datatools, open a project you can edit, and select
+**Actions → Sync from Mobility Database**. Set the project's geographic
+bounds before syncing if you want to limit which feeds are imported.
+
 ### Application logo
 
 The UI image serves the bundled logo and favicon at

@@ -1002,6 +1002,7 @@ components:
     sync:
       mtc: Sync von MTC
       transitfeeds: Sync von transitfeeds
+      mobilitydatabase: Mit Mobility Database synchronisieren
       transitland: Sync von transit.land
     url: Feed-Abruf URL
     version: Version

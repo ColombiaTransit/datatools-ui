@@ -62,6 +62,7 @@ services:
       <<: *common-variables
       DISABLE_AUTH: "false"
       TRANSITLAND_API_KEY: "${TRANSITLAND_API_KEY:-}"
+      MOBILITY_DATABASE_REFRESH_TOKEN: "${MOBILITY_DATABASE_REFRESH_TOKEN:-}"
       OIDC_ENABLED: "true"
       OIDC_ISSUER: "${OIDC_ISSUER:?Set the Keycloak issuer in Portainer}"
       OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-datatools}"
