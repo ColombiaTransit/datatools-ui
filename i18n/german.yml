@@ -733,7 +733,7 @@ components:
     route:
       label: Routen
       title: Routen bearbeiten
-    scheduleExceptions:
+    scheduleexception:
       label: Fahrplan-Ausnahmen
       title: Fahrplan-Ausnahmen bearbeiten
     stop:
