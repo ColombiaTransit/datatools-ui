@@ -3,11 +3,13 @@
 // requests to datatools-server.  It also helps because the build script can
 // be ran and tracked independently of this server.
 
+const fs = require('fs')
 const path = require('path')
 
 const express = require('express')
 const proxy = require('express-http-proxy')
 const app = express()
+const indexHtml = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8')
 
 app.use('/dist', express.static('dist'))
 app.use(
@@ -23,7 +25,7 @@ app.use(
   )
 )
 app.get('/*', (req, res) => {
-  res.sendFile(path.resolve(__dirname, '../../index.html'))
+  res.type('html').send(indexHtml)
 })
 
 const port = 9966

@@ -8,7 +8,7 @@ import md5File from 'md5-file/promise'
 import moment from 'moment'
 import SimpleNodeLogger from 'simple-node-logger'
 import uuidv4 from 'uuid/v4'
-// $FlowFixMe we rely on puppeteer being imported externally, as the latest version conflicts with mastarm
+// $FlowFixMe Puppeteer is supplied by the browser-test image.
 import puppeteer from 'puppeteer'
 import { PuppeteerScreenRecorder } from 'puppeteer-screen-recorder'
 
@@ -19,8 +19,6 @@ import {collectingCoverage, getTestFolderFilename, isCi, isDocker} from './test-
 // const ISOLATED_TEST = 'should update a project by adding an otp server'
 const ISOLATED_TEST = null // null means run all tests
 
-// TODO: Allow the below options (puppeteer and test) to be enabled via command
-// line options parsed by mastarm.
 const puppeteerOptions = {
   // dumpio: true, // dumps all browser console to docker logs
   headless: isCi || isDocker,
@@ -497,7 +495,7 @@ async function createStop ({
   // zone
   const zoneIdSelector = '[data-test-id="stop-zone_id-input-container"]'
   await click(
-    `${zoneIdSelector} .Select-control`
+    `${zoneIdSelector} .dt-select__control`
   )
   await type(`${zoneIdSelector} input`, zoneId)
   await page.keyboard.press('Enter')
@@ -581,13 +579,6 @@ async function pickColor (containerSelector: string, color: string) {
  * A helper method to choose a route type
  * in the route editor (but not in the feed editor).
  */
-async function pickRouteType (containerSelector: string, routeOptionId: string) {
-  await click(`${containerSelector} a`)
-  await waitForSelector(`${containerSelector} .dropdown-content`)
-  await waitForSelector(`[data-test-id="${routeOptionId}"]`)
-  await click(`[data-test-id="${routeOptionId}"] label`)
-}
-
 /**
  * A helper method to type in an autocomplete value and then select an option
  * from an react-select component.
@@ -595,16 +586,20 @@ async function pickRouteType (containerSelector: string, routeOptionId: string) 
 async function reactSelectOption (
   containerSelector: string,
   initalText: string,
-  optionToSelect: number,
-  virtualized: boolean = false
+  optionToSelect: number
 ) {
   log.info(`selecting option from react-select container: ${containerSelector}`)
-  await click(`${containerSelector} .Select-control`)
+  await click(`${containerSelector} .dt-select__control`)
   await type(`${containerSelector} input`, initalText)
-  const optionSelector =
-    `.${virtualized ? 'VirtualizedSelectOption' : 'Select-option'}:nth-child(${optionToSelect})`
-  await waitForSelector(optionSelector)
-  await click(optionSelector)
+  const optionSelector = `${containerSelector} [role="option"]`
+  await page.waitForFunction(
+    (selector, index) => document.querySelectorAll(selector).length >= index,
+    {},
+    optionSelector,
+    optionToSelect
+  )
+  const options = await page.$(optionSelector)
+  await options[optionToSelect - 1].click()
   log.info('selected option')
 }
 
@@ -642,6 +637,16 @@ async function waitAndClearCompletedJobs () {
 async function clearAndType (selector: string, text: string) {
   await clearInput(selector)
   await type(selector, text)
+}
+
+/** Set the locale-independent value of a native date control. */
+async function setDate (selector: string, value: string) {
+  await page.$eval(selector, (input, date) => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    if (!descriptor || !descriptor.set) throw new Error('Date input setter is unavailable')
+    descriptor.set.call(input, date)
+    input.dispatchEvent(new window.Event('input', {bubbles: true}))
+  }, value)
 }
 
 /**
@@ -718,10 +723,20 @@ async function goto (url: string, options?: any) {
 }
 
 /**
- * Strips react tags from a string.
+ * Returns markup for assertions without the comment nodes inserted by React.
  */
-function stripReactTags (str: any): any {
-  return str.replace(/<!--[\s\w-:/]*-->/g, '')
+function getInnerHTMLWithoutComments (element: any): string {
+  const root = element.cloneNode(true)
+  const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_COMMENT)
+  const comments = []
+  while (walker.nextNode()) {
+    comments.push(walker.currentNode)
+  }
+  comments.forEach(comment => {
+    const parent = comment.parentNode
+    if (parent) parent.removeChild(comment)
+  })
+  return root.innerHTML
 }
 
 /**
@@ -745,15 +760,7 @@ async function getHref (element: any) {
  */
 async function getInnerHTML (element: any) {
   log.info(`getting innerHTML for element: ${element}`)
-  const html = await page.evaluate(
-    el => {
-      const _el = (el: any)
-      // make flow happy cause flow-typed page.$eval doesn't get specifc enough
-      return _el.innerHTML
-    },
-    element
-  )
-  return stripReactTags(html)
+  return page.evaluate(getInnerHTMLWithoutComments, element)
 }
 
 /**
@@ -761,12 +768,7 @@ async function getInnerHTML (element: any) {
  */
 async function getInnerHTMLFromSelector (selector: string) {
   log.info(`getting innerHTML for selector: ${selector}`)
-  const html = (await page.$eval(selector, el => {
-    const _el = (el: any)
-    // make flow happy cause flow-typed page.$eval doesn't get specifc enough
-    return _el.innerHTML
-  }): any)
-  return stripReactTags(html)
+  return page.$eval(selector, getInnerHTMLWithoutComments)
 }
 
 /**
@@ -1432,13 +1434,13 @@ describe('end-to-end', () => {
           'eng',
           2
         )
-        await clearAndType(
+        await setDate(
           '[data-test-id="feedinfo-feed_start_date-input-container"] input',
-          '05/29/18'
+          '2018-05-29'
         )
-        await clearAndType(
+        await setDate(
           '[data-test-id="feedinfo-feed_end_date-input-container"] input',
-          '05/29/38'
+          '2038-05-29'
         )
         await pickColor(
           '[data-test-id="feedinfo-default_route_color-input-container"]',
@@ -1684,9 +1686,10 @@ describe('end-to-end', () => {
         )
 
         // route type
-        await pickRouteType(
+        await reactSelectOption(
           '[data-test-id="route-route_type-input-container"]',
-          'route-type-option-3'
+          'Bus (3)',
+          1
         )
 
         // route color
@@ -1995,15 +1998,15 @@ describe('end-to-end', () => {
         )
 
         // start date
-        await clearAndType(
+        await setDate(
           '[data-test-id="calendar-start_date-input-container"] input',
-          '05/29/18'
+          '2018-05-29'
         )
 
         // end date
-        await clearAndType(
+        await setDate(
           '[data-test-id="calendar-end_date-input-container"] input',
-          '05/29/28'
+          '2028-05-29'
         )
 
         // save
@@ -2133,11 +2136,9 @@ describe('end-to-end', () => {
         await waitForSelector(
           '[data-test-id="exception-dates-container"] input'
         )
-        await wait(250, 'for date range picker to load')
-        await wait(1000, 'for date range animation to finish')
-        await clearAndType(
+        await setDate(
           '[data-test-id="exception-dates-container"] input',
-          '07/04/18'
+          '2018-07-04'
         )
 
         // save
@@ -2196,10 +2197,9 @@ describe('end-to-end', () => {
         )
 
         // set new date
-        await wait(1250, 'for date range picker to load')
-        await clearAndType(
+        await setDate(
           '[data-test-id="exception-dates-container"] input',
-          '07/05/18'
+          '2018-07-05'
         )
 
         // save
@@ -2253,25 +2253,21 @@ describe('end-to-end', () => {
         await waitForSelector(
           '[data-test-id="exception-dates-container"] input'
         )
-        await wait(1050, 'for date range picker to load')
-        await clearAndType(
+        await setDate(
           '[data-test-id="exception-dates-container"] input',
-          '08/04/18'
+          '2018-08-04'
         )
 
-        await wait(1050, 'for date range picker to load')
         await click('[data-test-id="exception-add-range"]')
 
-        // add end of range exception date (July 10, 2018)
-        await wait(1050, 'for date range picker to load')
+        // add end of range exception date (August 10, 2018)
         await waitForSelector(
           '[data-test-id="exception-date-range-0-2"] input'
         )
 
-        await wait(1050, 'for date range picker to load')
-        await clearAndType(
+        await setDate(
           '[data-test-id="exception-date-range-0-2"] input',
-          '08/10/18'
+          '2018-08-10'
         )
 
         // save
@@ -2287,7 +2283,12 @@ describe('end-to-end', () => {
         )
 
         // verify data was saved and retrieved from server
-        // TODO: verify the contents of the range?
+        await page.waitForFunction(() => {
+          const start = document.querySelector('[data-test-id="exception-date-range-0-1"] input')
+          const end = document.querySelector('[data-test-id="exception-date-range-0-2"] input')
+          return start instanceof HTMLInputElement && end instanceof HTMLInputElement &&
+            start.value === '2018-08-04' && end.value === '2018-08-10'
+        })
         await expectSelectorToContainHtml(
           '[data-test-id="exception-name-input-container"]',
           'test exception range'
@@ -2377,8 +2378,7 @@ describe('end-to-end', () => {
         await reactSelectOption(
           '[data-test-id="fare-rule-selections"]',
           '1',
-          1,
-          true
+          1
         )
 
         // save
@@ -2611,16 +2611,16 @@ describe('end-to-end', () => {
           await waitForAndClick('[data-test-id="add-stop-by-name-button"]')
 
           // wait for stop selector to show up
-          await waitForSelector('.pattern-stop-card .Select-control')
+          await waitForSelector('.pattern-stop-card .dt-select__control')
 
           // add 1st stop
-          await reactSelectOption('.pattern-stop-card', 'la', 1, true)
+          await reactSelectOption('.pattern-stop-card', 'la', 1)
           await wait(500, 'for 1st stop to be selected')
           await click('[data-test-id="add-pattern-stop-button"]')
           await wait(2000, 'for 1st stop to save')
 
           // add 2nd stop
-          await reactSelectOption('.pattern-stop-card', 'ru', 1, true)
+          await reactSelectOption('.pattern-stop-card', 'ru', 1)
           await wait(500, 'for 2nd stop to be selected')
           await click('[data-test-id="add-pattern-stop-button"]')
           await wait(2000, 'for auto-save to happen')
@@ -2647,6 +2647,53 @@ describe('end-to-end', () => {
         defaultTestTimeout,
         ['should create route', 'should create stop', 'should update stop data']
       )
+
+      makeEditorEntityTest('should drag a pattern stop and reopen the saved order', async () => {
+        const cardSelector = '.pattern-stop-card'
+        const titleSelector = '[data-test-id="pattern-title-New Pattern"]'
+        const openPattern = async () => {
+          await waitForSelector(titleSelector)
+          if (!await page.$(cardSelector)) await click(titleSelector)
+          await waitForSelector(cardSelector)
+        }
+        const getStopOrder = () => page.$eval('.pattern-stop-card p[title]', titles =>
+          titles.map(title => title.getAttribute('title').replace(/^\d+\. /, ''))
+        )
+        const dragAndSave = async () => {
+          const [first, second] = await page.$(cardSelector)
+          const from = await first.boundingBox()
+          const to = await second.boundingBox()
+          expect(from).toBeTruthy()
+          expect(to).toBeTruthy()
+          await page.setDragInterception(true)
+          try {
+            const [response] = await Promise.all([
+              page.waitForResponse(res =>
+                res.request().method() === 'PUT' && /\/api\/editor\/secure\/pattern\/\d+\?/.test(res.url())
+              ),
+              page.mouse.dragAndDrop(
+                {x: from.x + from.width / 2, y: from.y + from.height / 2},
+                {x: to.x + to.width / 2, y: to.y + to.height / 2}
+              )
+            ])
+            expect(response.ok()).toBe(true)
+          } finally {
+            await page.setDragInterception(false)
+          }
+          await page.reload({waitUntil: 'networkidle0'})
+          await openPattern()
+        }
+
+        await openPattern()
+        const initialOrder = await getStopOrder()
+        expect(initialOrder).toHaveLength(2)
+        await dragAndSave()
+        expect(await getStopOrder()).toEqual([...initialOrder].reverse())
+
+        // Restore the order expected by the timetable tests.
+        await dragAndSave()
+        expect(await getStopOrder()).toEqual(initialOrder)
+      }, defaultTestTimeout, 'should create pattern')
 
       makeEditorEntityTest('should update pattern data', async () => {
         // change pattern name by appending to end

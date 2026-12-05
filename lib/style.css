@@ -35,33 +35,19 @@ kbd {
   white-space: nowrap;
 }
 
-/* MODIFY STYLE FOR BOOTSTRAP NAV TABS */
+/* Navigation tabs */
 
 .nav-tabs {
   margin-top: 20px;
   font-size: 16px;
 }
 
-.nav-tabs > .active {
+.nav-tabs .nav-link.active {
   font-weight: bold;
 }
 
 .tab-content {
   margin-top: 15px;
-}
-
-.nav-tabs > .active > a,
-.nav-tabs > .active > a:hover {
-  outline: 0;
-}
-
-/* App Info */
-.app-info {
-  font-size: 12px;
-}
-
-.app-info td {
-  padding-right: 10px;
 }
 
 /* Project */
@@ -74,52 +60,76 @@ kbd {
   padding: 40px 20px 60px 20px;
 }
 
-.feed-source-toolbar-formgroup label {
-  margin-right: 10px;
+/* The native date picker already occupies the trailing icon position. */
+.exception-date-picker input[type='date'].form-control.is-valid,
+.exception-date-picker input[type='date'].form-control.is-invalid {
+  background-image: none;
+  padding-inline-end: 0;
 }
 
-.feed-source-table {
+.datatools-dialog {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  margin: 30px auto;
+  max-height: calc(100% - 60px);
+  max-width: calc(100% - 20px);
+  overscroll-behavior: contain;
+  padding: 0;
+  width: 600px;
+}
+
+.datatools-dialog::backdrop {
+  background: rgba(0, 0, 0, .5);
+}
+
+body:has(.datatools-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .datatools-dialog {
+    margin: 10px auto;
+    max-height: calc(100% - 20px);
+  }
+}
+
+/* Shared card spacing and containment for page-specific layouts. */
+.datatools-card {
+  margin-bottom: 1.25rem;
+}
+
+.datatools-card > .card-header,
+.datatools-card > .card-body,
+.datatools-card > .card-collapse > .card-body {
+  display: flow-root;
+}
+
+.datatools-card > .card-header .card-title {
+  font-size: var(--bs-body-font-size);
+  margin-bottom: 0;
+}
+
+.datatools-sidebar {
+  background-color: #222;
+  border: 1px solid #080808;
+}
+
+.datatools-stretch-buttons > * {
+  flex: 1 1 0;
+}
+
+.datatools-disclosure-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
   width: 100%;
 }
 
-.feed-source-table td,
-.feed-source-table th {
-  padding: 10px;
-}
-
-.feed-source-table thead {
-  padding-bottom: 0;
-  padding-top: 0;
-}
-
-.feed-source-table thead h4 {
-  margin: 0;
-}
-
-.feed-source-table thead .top-row h4 {
-  text-align: center;
-  font-size: 20px;
-}
-
-.feed-source-table thead i {
-  margin-bottom: 5px;
-  margin-right: 5px;
-}
-
-.comparison-column {
-  background-color: #cccccc;
-}
-
-.feed-version-column {
-  background-color: #eeeeee;
-}
-
-.feed-source-table-row {
-  border: 1px solid #ddd;
-}
-
-.feed-source-table-row:last-child {
-  border-bottom: 0;
+.datatools-card > .table,
+.datatools-card > .list-group-flush {
+  margin-bottom: 0;
 }
 
 td.feed-source-info {
@@ -281,11 +291,6 @@ td.feed-source-info {
   box-shadow: none;
 }
 
-/* Exception date range date picker */
-.exception-date-picker .input-group.date .input-group-addon {
-  padding: 6px 4px;
-}
-
 /* Exception ranges  */
 
 .exception-subtitle {
@@ -408,15 +413,7 @@ td.feed-source-info {
   margin-bottom: 5px;
 }
 
-.text-light {
-  color: #a9a9a9;
-}
-
 /* project deployments */
-
-.pinned-deployment {
-  background-color: #ffdf86 !important;
-}
 
 .deployment-na {
   color: #969595;
@@ -573,43 +570,10 @@ textarea:focus {
   border: 1px solid #ddd !important;
 }
 
-/* EDITOR ENTITY DETAILS */
-
-.entity-details {
-  height: 100%;
-}
-
-.entity-details-header {
-  height: 15%;
-  min-height: 105px;
-}
-
-.entity-details-heading {
-  width: 100%;
-  margin-bottom: 0px;
-}
-
-.entity-details-title {
-  display: inline-block;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  padding-top: 6px;
-}
-
-.entity-details-body {
-  height: 83%;
-  overflow-y: scroll;
-  width: 102%;
-}
-
-/* EDITOR FLEX LOCATION STYLES */
-.location-polygon-instructions {
-  background-color: rgba(245, 185, 19, 0.589);
-  border-radius: 6px;
-  margin: 3px;
-  padding: 8px;
-  width: 90%;
+/* Keep both editor panes scrollable within the shared flex layout. */
+.entity-details-body,
+.entity-list-body {
+  min-height: 0;
 }
 
 /* EDITOR TRIP PATTERN STYLES */
@@ -617,11 +581,6 @@ textarea:focus {
 .trip-pattern-controls {
   padding-right: 5px;
   margin-bottom: 5px;
-}
-
-.trip-pattern-list {
-  height: 90%;
-  overflow-y: scroll;
 }
 
 .pattern-stop-card {
@@ -647,12 +606,6 @@ textarea:focus {
 /* Handle on hover */
 .GtfsEditor ::-webkit-scrollbar-thumb:hover {
   background: #555;
-}
-
-/* IMPORTANT (!) for date picker to show up aligned correctly with form input */
-.bootstrap-datetimepicker-widget.dropdown-menu.bottom {
-  top: 65px !important;
-  right: 23px !important;
 }
 
 /* UTILITY classes */
@@ -706,15 +659,6 @@ textarea:focus {
   background-color: #f5f5f5;
 }
 
-.manager-footer {
-  position: relative;
-  bottom: 0;
-  width: 100%;
-  margin-top: 40px;
-  height: 100px;
-  background-color: #f5f5f5;
-}
-
 /* ICON HELPER CLASSES */
 .icon-link {
   color: #777;
@@ -726,82 +670,126 @@ textarea:focus {
 }
 
 /* SIDEBAR */
-.Sidebar {
-}
-
 .Sidebar > nav {
   height: 100%;
   position: fixed;
   border-radius: 0;
 }
 
-.SidebarNavItemImage {
-  width: 20;
-  height: 20;
-  text-align: center;
-  float: left;
+.Sidebar .sidebar-nav-item {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-inline-start: 4px solid transparent;
+  color: #ccc;
+  display: flex;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 8px 8px 6px;
+  text-align: start;
+  text-decoration: none;
+  width: 100%;
 }
 
-.SidebarNavItemIcon {
-  width: 30;
-  height: 30;
+.Sidebar .sidebar-nav-item:hover,
+.Sidebar .sidebar-nav-item:focus-visible,
+.Sidebar .sidebar-nav-item.is-active {
+  color: #fff;
+}
+
+.Sidebar .sidebar-nav-item.is-active {
+  background: #313131;
+  border-inline-start-color: #2889ca;
+}
+
+.Sidebar .sidebar-nav-item:disabled {
+  color: #777;
+}
+
+.Sidebar .SidebarNavItemIcon,
+.Sidebar .SidebarNavItemImage {
+  flex: 0 0 20px;
   text-align: center;
-  float: left;
+}
+
+.Sidebar .SidebarNavItemImage {
+  flex: 0 1 40px;
+  min-width: 0;
+}
+
+.Sidebar .SidebarNavItemImage img {
+  height: auto;
+  max-width: 100%;
 }
 
 .Sidebar .sidebar-nav-label {
-  font-weight: bold;
-  margin-top: 3;
-  font-size: 12;
-  margin-left: 30;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.Sidebar .TopNav {
-  position: absolute;
-  top: 60px;
-}
-
-.Sidebar .BottomNav {
-  position: absolute;
-  bottom: 10px;
+.Sidebar .sidebar-brand {
+  display: block;
+  text-decoration: none;
 }
 
 .Sidebar .LogoContainer {
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  cursor: pointer;
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px;
 }
 
 .Sidebar .LogoContainer > .Logo {
-  float: left;
-  width: 30px;
-  height: 30px;
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 120%;
+  background-repeat: no-repeat;
   background-size: contain;
+  flex: 0 0 28px;
+  height: 28px;
 }
 
 .Sidebar .LogoContainer > .LogoLabel {
-  margin-left: 40px;
-  margin-top: 6px;
-  line-height: 95%;
   color: #bbb;
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 600;
 }
 
-/* React Bootstrap Table adjustments (no way to change toolbar class otherwise) */
-
-.react-bs-table-tool-bar {
-  margin: 0px;
+.data-table-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-/* Ensure react-select menu is on top of leaflet */
-.Select > .Select-menu-outer {
-  z-index: 2000000;
+.data-table-controls input[type=search] {
+  margin-left: auto;
+  width: auto;
+}
+
+.data-table-controls label {
+  align-items: center;
+  display: inline-flex;
+  font-weight: normal;
+  gap: 6px;
+  margin: 0;
+}
+
+.data-table-controls select.form-control,
+.data-table-controls select.form-select {
+  width: auto;
+}
+
+.data-table-small {
+  font-size: small;
+}
+
+.data-table-sort {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
 }
 
 .loading-ellipsis:after {
@@ -855,9 +843,9 @@ textarea:focus {
   height: 100%;
 }
 
-/* Bootstrap button dropdown fix for menu showing up underneath leaflet zoom controls */
-.dropdown.open.btn-group > ul.dropdown-menu {
-  z-index: 20000;
+/* Keep action menus above Leaflet controls. Bootstrap handles placement. */
+.datatools-dropdown > .dropdown-menu {
+  --bs-dropdown-zindex: 30000;
 }
 
 /* Line splitter for trip pattern editor sections */
@@ -888,17 +876,11 @@ h4.line:after {
   margin-top: 15px;
 }
 
-/* Add error outline to react-select component */
-.form-group.has-error > .Select > .Select-control {
-  border-color: #a94442;
-}
-
-/* Scrollable button menu... requires custom Dropdown.Menu component (not simply DropdownButton) */
-.btn-group.dropdown > .dropdown-menu.scrollable-dropdown {
+/* Scrollable version and feed menus. */
+.datatools-dropdown > .scrollable-dropdown {
   height: auto;
   max-height: 400px;
   overflow-x: hidden;
-  z-index: 99999 !important;
 }
 
 .manager-header {
@@ -1011,121 +993,7 @@ h4.line:after {
   margin-left: 36;
 }
 
-/* Custom classes for the DropdownTreeSelect component that
- * override CSS from 'react-dropdown-tree-select/dist/styles.css'.
- * Modified from https://dowjones.github.io/react-dropdown-tree-select/#/story/with-bootstrap-styles.
- * !important tags are used because somehow the tree selector default styles are applied after this stylesheet.
- */
-
-.route-type-select .dropdown {
-  display: block;
-}
-
-/* Make some styles look like bootstrap. */
-.route-type-select .dropdown-trigger {
-  background-color: #fff;
-  border-color: #ccc !important;
-  border-radius: 4px;
-  color: #555;
-  padding: 4px 6px !important;
-  width: 100%;
-}
-
-/* Remove border and background of tags
- * (a "tag" is a selected item displayed inside the input portion of the selector). */
-.route-type-select .dropdown-trigger .tag {
-  background: none !important;
-  border: none !important;
-}
-
-/* Hide the search box and the mini "delete" button next to the value. */
-.route-type-select .dropdown-trigger .tag-item,
-.route-type-select .dropdown-trigger .tag-item .search,
-.route-type-select .dropdown-trigger .tag-remove {
-  display: none;
-}
-
-.route-type-select .dropdown-trigger .tag-item:first-of-type {
-  display: inherit;
-}
-
-/* Position the drop-down arrow. */
-.route-type-select .dropdown-trigger.arrow:after {
-  border-style: solid;
-  height: 0;
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  width: 0;
-}
-.route-type-select .dropdown-trigger.arrow.bottom:after {
-  border-color: #999 transparent transparent;
-  border-width: 5px 5px 2.5px;
-  content: "" !important;
-  margin-top: -5px;
-}
-.route-type-select .dropdown-trigger.arrow.top:after {
-  border-color: transparent transparent #999;
-  border-width: 2.5px 5px 5px;
-  content: "" !important;
-  margin-top: -7.5px;
-}
-
-/* Adjust position and width of the dropdown content wrt the input itself. */
-.route-type-select .dropdown-content {
-  margin-top: -4px;
-  width: 100%;
-}
-
-/* Hide the radio boxes in the tree list. */
-.route-type-select .dropdown-content input[type="radio"] {
-  display: none;
-}
-
-/* Highlight the selected item, using same color as react-select 1.x. */
-.route-type-select .dropdown-content .node.checked {
-  background-color: #f5faff;
-}
-.route-type-select .dropdown-content .node:focus,
-.route-type-select .dropdown-content .node:hover {
-  background-color: #ebf5ff;
-}
-
-/* Don't show disabled itens (e.g. because they represent invalid values) */
-.route-type-select .dropdown-content .node.disabled {
-  display: none;
-}
-
-/* Reduce v-space between tree items, adjust font color. */
-.route-type-select .dropdown-content .node {
-  color: #555;
-  padding: 2px;
-}
-
-.route-type-select .dropdown-content .node > label {
-  /* Use regular font weight on labels rendered by the tree dropdown. */
-  font-weight: normal;
-  /* Make labels clickable on their entire width on their right... */
-  width: 100%;
-}
-
-/* ... but disable clicks for the header (not the +/- sign) for the extended routes. */
-.route-type-select .dropdown-content .node.tree.extended-values-node > label {
-  color: #999;
-  pointer-events: none;
-}
-
-/* For the plus/minus symbols for the tree view. */
-.route-type-select .toggle {
-  color: #555;
-  font: normal normal normal 12px/1 FontAwesome;
-}
-.route-type-select .toggle.collapsed::after {
-  content: "\f067";
-}
-.route-type-select .toggle.expanded::after {
-  content: "\f068";
-}
+/* Bootstrap 5 styling for the hierarchical route type picker. */
 
 /* Location Sequence Icon */
 .leaflet-tooltip.stop-sequence {
@@ -1144,7 +1012,15 @@ h4.line:after {
   vertical-align: middle;
   width: 2em;
 }
-/* Datatools backend exception in popover overflows the container */
-.popover-content {
-  overflow-x: scroll;
+/* Allow long backend exception text to scroll within the popover. */
+.popover-body {
+  overflow-x: auto;
+}
+
+/* Keep the virtualized editor option rows at one line. */
+.GtfsEditor [data-test-id^="virtualized-entity-select-"] .dt-select__option {
+  height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
